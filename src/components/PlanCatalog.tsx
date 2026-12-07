@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  FileText,
   Plus,
   Search,
   SlidersHorizontal,
@@ -812,7 +813,7 @@ export function PlanCatalog({
                   </button>
                 </div>
 
-                {/* Zone 6: Clean Footer (Details + Compare Toggle) */}
+                {/* Zone 6: Clean Footer (Details + Brochure + Compare Toggle) */}
                 <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5">
                   <button
                     type="button"
@@ -821,6 +822,19 @@ export function PlanCatalog({
                   >
                     Details
                   </button>
+                  {plan.brochureUrl && (
+                    <a
+                      href={plan.brochureUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Open official ${planYear} brochure (PDF)`}
+                      aria-label={`${plan.name} official ${planYear} brochure PDF`}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Brochure</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => onTogglePlan(plan.id)}

@@ -2,6 +2,8 @@ import {
   AlertTriangle,
   ArrowRight,
   Award,
+  ExternalLink,
+  FileText,
   HeartPulse,
   Hospital,
   Sparkles,
@@ -130,14 +132,28 @@ export function VerdictPanel({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onInspectPlan(topPlan.id)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 hover:underline"
-          >
-            <span>Full breakdown</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onInspectPlan(topPlan.id)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 hover:underline"
+            >
+              <span>Full breakdown</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            {topPlan.brochureUrl && (
+              <a
+                href={topPlan.brochureUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 transition hover:text-emerald-700 hover:underline"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Brochure</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
 

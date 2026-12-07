@@ -19,6 +19,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Columns3,
+  ExternalLink,
+  FileText,
   HelpCircle,
   LayoutGrid,
   Plus,
@@ -921,14 +923,29 @@ export function ComparisonMatrix({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onInspectPlan(plan.id)}
-                      className="mt-2.5 inline-flex items-center gap-1 self-start text-[11px] font-bold text-emerald-700 hover:underline"
-                    >
-                      <span>Full details</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onInspectPlan(plan.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
+                      >
+                        <span>Full details</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                      {plan.brochureUrl && (
+                        <a
+                          href={plan.brochureUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Open official ${planYear} brochure (PDF)`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 transition hover:text-emerald-700 hover:underline"
+                        >
+                          <FileText className="h-3 w-3" />
+                          <span>Brochure</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1017,7 +1034,7 @@ export function ComparisonMatrix({
                       </span>
                     </div>
 
-                    <div className="mt-2 border-t border-slate-100 pt-2">
+                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-100 pt-2">
                       <PlanVoteButtons
                         planId={plan.id}
                         planName={plan.name}
@@ -1025,6 +1042,19 @@ export function ComparisonMatrix({
                         showCommentButton
                         onOpenComments={() => onInspectPlanComments(plan.id)}
                       />
+                      {plan.brochureUrl && (
+                        <a
+                          href={plan.brochureUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Open official ${planYear} brochure (PDF)`}
+                          aria-label={`${plan.name} brochure PDF`}
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-emerald-700"
+                        >
+                          <FileText className="h-3 w-3" />
+                          <span>PDF</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 );

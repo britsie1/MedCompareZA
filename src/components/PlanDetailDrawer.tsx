@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ExternalLink,
+  FileText,
   MessageSquare,
   Plus,
   X,
@@ -417,9 +419,23 @@ export function PlanDetailDrawer({
 
           {/* Full Benefit Schedule */}
           <div className="space-y-4">
-            <h3 className="font-display text-sm font-extrabold text-slate-900">
-              Full Benefits Schedule
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-sm font-extrabold text-slate-900">
+                Full Benefits Schedule
+              </h3>
+              {plan.brochureUrl && (
+                <a
+                  href={plan.brochureUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Official {planYear} Brochure (PDF)</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
             {benefitSections.map((section) => (
               <div
                 key={section.title}
@@ -452,11 +468,24 @@ export function PlanDetailDrawer({
         </div>
 
         {/* Sticky Footer CTA */}
-        <div className="shrink-0 border-t border-slate-200 bg-white px-5 py-3.5">
+        <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white px-5 py-3.5">
+          {plan.brochureUrl && (
+            <a
+              href={plan.brochureUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`Open official ${planYear} brochure (PDF)`}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+            >
+              <FileText className="h-4 w-4 text-slate-500" />
+              <span>Brochure</span>
+              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+            </a>
+          )}
           <button
             type="button"
             onClick={() => onTogglePlan(plan.id)}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               isSelected
                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                 : 'border border-slate-300 bg-slate-900 text-white hover:bg-slate-800'

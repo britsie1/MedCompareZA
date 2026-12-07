@@ -95,6 +95,7 @@ export interface MedicalAidPlan {
   pediatricBenefit: string;
   highlights: string[];
   watchOuts: string[];
+  brochureUrl?: string;
   year?: PlanYear;
   isNewInYear?: boolean;
   discontinuedAfterYear?: PlanYear;

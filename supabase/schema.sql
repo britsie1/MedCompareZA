@@ -249,4 +249,20 @@ as $$
   full outer join comment_agg c on v.plan_id = c.plan_id;
 $$;
 
-grant execute on function public.get_plan_social_stats(text) to anon, authenticated;
+-- 7. Role privileges (required alongside RLS policies in PostgreSQL)
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on table public.profiles to anon;
+grant select, insert, update on table public.profiles to authenticated;
+grant all on table public.profiles to service_role;
+
+grant select, insert, update, delete on table public.plan_votes to authenticated;
+grant all on table public.plan_votes to service_role;
+
+grant select on table public.plan_comments to anon;
+grant select, insert, update, delete on table public.plan_comments to authenticated;
+grant all on table public.plan_comments to service_role;
+
+grant execute on function public.get_plan_social_stats(text) to anon, authenticated, service_role;
+
+notify pgrst, 'reload schema';

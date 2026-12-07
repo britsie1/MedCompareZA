@@ -5,6 +5,7 @@ import type {
   Scheme2027Overlay,
 } from '../types/medicalAid';
 import { DISCOVERY_PLANS } from './plans/discovery';
+import { getPlanBrochureUrl } from './brochures';
 import { BONITAS_PLANS } from './plans/bonitas';
 import { MOMENTUM_PLANS } from './plans/momentum';
 import { BESTMED_PLANS } from './plans/bestmed';
@@ -23,13 +24,15 @@ function buildSchemeYears(
 ): { plans2026: MedicalAidPlan[]; plans2027: MedicalAidPlan[] } {
   const retired = overlay.retired ?? {};
   const plans2026: MedicalAidPlan[] = basePlans.map((plan) => {
+    const brochureUrl = getPlanBrochureUrl(plan.id, 2026);
     const retiredInfo = retired[plan.id];
     if (!retiredInfo) {
-      return { ...plan, year: 2026 };
+      return { ...plan, year: 2026, brochureUrl };
     }
     return {
       ...plan,
       year: 2026,
+      brochureUrl,
       discontinuedAfterYear: 2026,
       discontinuedNote: retiredInfo.note,
       replacedByPlanId: retiredInfo.replacementId,
@@ -46,7 +49,12 @@ function buildSchemeYears(
     for (let i = pendingNew.length - 1; i >= 0; i--) {
       if (pendingNew[i]!.tier === plan.tier) {
         const [newPlan] = pendingNew.splice(i, 1);
-        plans2027.push({ ...newPlan!, year: 2027, isNewInYear: true });
+        plans2027.push({
+          ...newPlan!,
+          year: 2027,
+          isNewInYear: true,
+          brochureUrl: getPlanBrochureUrl(newPlan!.id, 2027),
+        });
       }
     }
 
@@ -58,11 +66,17 @@ function buildSchemeYears(
       ...plan,
       ...override,
       year: 2027,
+      brochureUrl: getPlanBrochureUrl(plan.id, 2027),
     });
   }
 
   for (const remaining of pendingNew) {
-    plans2027.push({ ...remaining, year: 2027, isNewInYear: true });
+    plans2027.push({
+      ...remaining,
+      year: 2027,
+      isNewInYear: true,
+      brochureUrl: getPlanBrochureUrl(remaining.id, 2027),
+    });
   }
 
   return { plans2026, plans2027 };
