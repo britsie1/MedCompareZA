@@ -6,6 +6,7 @@ import type {
   PlanYear,
   PriorityWeights,
 } from './types/medicalAid';
+import type { SimulationConfig } from './types/simulator';
 import {
   ALL_KNOWN_PLAN_IDS,
   PLANS_BY_YEAR,
@@ -18,6 +19,10 @@ import {
   scoreAllPlans,
 } from './lib/scoring';
 import {
+  createDefaultSimulationConfig,
+  getDefaultScenarioForPersona,
+} from './lib/simulator';
+import {
   readStateFromUrl,
   writeStateToUrl,
   type ActiveView,
@@ -26,9 +31,12 @@ import { useAuth } from './context/AuthContext';
 import { HeaderBar } from './components/HeaderBar';
 import { SetupBar } from './components/SetupBar';
 import { VerdictPanel } from './components/VerdictPanel';
+import { SwitchAnalyzerPanel } from './components/SwitchAnalyzerPanel';
 import { ComparisonMatrix } from './components/ComparisonMatrix';
+import { AnnualCostSimulator } from './components/AnnualCostSimulator';
 import { PlanCatalog } from './components/PlanCatalog';
 import { PlanDetailDrawer } from './components/PlanDetailDrawer';
+import { CurrentPlanModal } from './components/CurrentPlanModal';
 import { GlossaryModal } from './components/GlossaryModal';
 import { AuthModal } from './components/AuthModal';
 import { DisclaimerFooter } from './components/DisclaimerFooter';
@@ -62,10 +70,20 @@ export function App() {
   const [customWeights, setCustomWeights] = useState<PriorityWeights>(
     () => getPersonaById(initialState.personaId).weights,
   );
+  const [simulationConfig, setSimulationConfig] = useState<SimulationConfig>(() =>
+    createDefaultSimulationConfig(
+      getDefaultScenarioForPersona(initialState.personaId),
+      initialState.household,
+    ),
+  );
   const [inspectedPlanId, setInspectedPlanId] = useState<string | null>(null);
   const [drawerTargetSection, setDrawerTargetSection] = useState<
     'overview' | 'comments'
   >('overview');
+  const [currentPlanId, setCurrentPlanId] = useState<string | null>(
+    initialState.currentPlanId ?? null,
+  );
+  const [isCurrentPlanModalOpen, setIsCurrentPlanModalOpen] = useState(false);
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
 
   const { loading: authLoading, user, consumeReturnPlanId } = useAuth();
@@ -78,8 +96,17 @@ export function App() {
       personaId,
       activeView,
       planYear,
+      currentPlanId,
     });
-  }, [authLoading, selectedPlanIds, household, personaId, activeView, planYear]);
+  }, [
+    authLoading,
+    selectedPlanIds,
+    household,
+    personaId,
+    activeView,
+    planYear,
+    currentPlanId,
+  ]);
 
   useEffect(() => {
     document.title = `MedCompare ZA — ${planYear} South African Medical Aid Comparison`;
@@ -150,6 +177,7 @@ export function App() {
   );
 
   const inspectedPlan = inspectedPlanId ? (planById.get(inspectedPlanId) ?? null) : null;
+  const currentPlan = currentPlanId ? (planById.get(currentPlanId) ?? null) : null;
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -180,6 +208,16 @@ export function App() {
     );
   };
 
+  const handleAddPlanToCompare = (planId: string) => {
+    setSelectedPlanIds((prev) =>
+      prev.includes(planId) ? prev : [...prev, planId],
+    );
+  };
+
+  const handleToggleCurrentPlan = (planId: string) => {
+    setCurrentPlanId((prev) => (prev === planId ? null : planId));
+  };
+
   const handleSwapPlan = (oldId: string, newId: string) => {
     setSelectedPlanIds((prev) => {
       const next: string[] = [];
@@ -208,7 +246,9 @@ export function App() {
   const handleApplyPreset = (planIds: string[]) => {
     const valid = planIds.filter((id) => planById.has(id));
     setSelectedPlanIds(valid);
-    setActiveView('compare');
+    if (activeView === 'browse') {
+      setActiveView('compare');
+    }
   };
 
   return (
@@ -235,6 +275,9 @@ export function App() {
           onResetWeights={handleResetWeights}
           household={household}
           onChangeHousehold={setHousehold}
+          currentPlan={currentPlan}
+          onOpenCurrentPlanPicker={() => setIsCurrentPlanModalOpen(true)}
+          onClearCurrentPlan={() => setCurrentPlanId(null)}
         />
 
         {activeView === 'compare' ? (
@@ -245,7 +288,22 @@ export function App() {
               persona={activePersona}
               household={household}
               onInspectPlan={(planId) => handleInspectPlan(planId, 'overview')}
+              onOpenSimulator={() => setActiveView('simulate')}
             />
+
+            {currentPlan && (
+              <SwitchAnalyzerPanel
+                currentPlan={currentPlan}
+                comparedPlans={comparedPlans}
+                allPlans={activePlans}
+                scoredMap={scoredMap}
+                household={household}
+                onOpenPicker={() => setIsCurrentPlanModalOpen(true)}
+                onClearCurrentPlan={() => setCurrentPlanId(null)}
+                onAddPlanToCompare={handleAddPlanToCompare}
+                onInspectPlan={(planId) => handleInspectPlan(planId, 'overview')}
+              />
+            )}
 
             <ComparisonMatrix
               allPlans={activePlans}
@@ -254,6 +312,7 @@ export function App() {
               planYear={planYear}
               scoredMap={scoredMap}
               topPlanId={verdict?.topPlan.id ?? null}
+              currentPlanId={currentPlan?.id ?? null}
               persona={activePersona}
               household={household}
               onTogglePlan={handleTogglePlan}
@@ -270,12 +329,29 @@ export function App() {
               }
             />
           </>
+        ) : activeView === 'simulate' ? (
+          <AnnualCostSimulator
+            allPlans={activePlans}
+            comparedPlans={comparedPlans}
+            planYear={planYear}
+            scoredMap={scoredMap}
+            household={household}
+            currentPlanId={currentPlan?.id ?? null}
+            config={simulationConfig}
+            onChangeConfig={setSimulationConfig}
+            onTogglePlan={handleTogglePlan}
+            onRemovePlan={handleRemovePlan}
+            onApplyPreset={handleApplyPreset}
+            onSwitchToBrowse={() => setActiveView('browse')}
+            onInspectPlan={(planId) => handleInspectPlan(planId, 'overview')}
+          />
         ) : (
           <PlanCatalog
             plans={activePlans}
             planYear={planYear}
             scoredMap={scoredMap}
             selectedPlanIds={selectedPlanIds}
+            currentPlanId={currentPlan?.id ?? null}
             onTogglePlan={handleTogglePlan}
             onClearSelected={() => setSelectedPlanIds([])}
             onApplyPreset={handleApplyPreset}
@@ -298,11 +374,22 @@ export function App() {
         household={household}
         persona={activePersona}
         isSelected={inspectedPlan ? selectedPlanIds.includes(inspectedPlan.id) : false}
+        isCurrentPlan={inspectedPlan ? currentPlan?.id === inspectedPlan.id : false}
         onClose={() => {
           setInspectedPlanId(null);
           setDrawerTargetSection('overview');
         }}
         onTogglePlan={handleTogglePlan}
+        onToggleCurrentPlan={handleToggleCurrentPlan}
+      />
+
+      <CurrentPlanModal
+        isOpen={isCurrentPlanModalOpen}
+        allPlans={activePlans}
+        currentPlanId={currentPlan?.id ?? null}
+        scoredMap={scoredMap}
+        onSelectCurrentPlan={setCurrentPlanId}
+        onClose={() => setIsCurrentPlanModalOpen(false)}
       />
 
       <GlossaryModal

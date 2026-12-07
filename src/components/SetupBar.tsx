@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
   Baby,
+  Bookmark,
+  BookmarkCheck,
   Compass,
   HeartPulse,
   Minus,
@@ -9,14 +11,17 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Users,
+  X,
   Zap,
 } from 'lucide-react';
 import type {
   HouseholdConfig,
+  MedicalAidPlan,
   PersonaDefinition,
   PersonaId,
   PriorityWeights,
 } from '../types/medicalAid';
+import { SCHEMES } from '../data/schemes';
 import { PERSONAS, getPersonaById } from '../lib/scoring';
 
 interface SetupBarProps {
@@ -28,6 +33,9 @@ interface SetupBarProps {
   onResetWeights: () => void;
   household: HouseholdConfig;
   onChangeHousehold: (next: HouseholdConfig) => void;
+  currentPlan?: MedicalAidPlan | null;
+  onOpenCurrentPlanPicker?: () => void;
+  onClearCurrentPlan?: () => void;
 }
 
 const PERSONA_SHORT_LABELS: Record<PersonaId, string> = {
@@ -100,6 +108,9 @@ export function SetupBar({
   onResetWeights,
   household,
   onChangeHousehold,
+  currentPlan = null,
+  onOpenCurrentPlanPicker,
+  onClearCurrentPlan,
 }: SetupBarProps) {
   const [openPanel, setOpenPanel] = useState<'none' | 'household' | 'weights'>('none');
   const activePersona = getPersonaById(personaId);
@@ -161,7 +172,7 @@ export function SetupBar({
           })}
         </div>
 
-        {/* Right Controls: Household Edit + Tune Weights */}
+        {/* Right Controls: Household Edit + Tune Weights + My Current Plan */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
@@ -195,6 +206,44 @@ export function SetupBar({
               />
             )}
           </button>
+
+          {onOpenCurrentPlanPicker &&
+            (currentPlan ? (
+              <div className="inline-flex min-h-[38px] max-w-full items-center rounded-xl border border-sky-300 bg-sky-50 text-xs font-semibold text-sky-900 sm:min-h-0">
+                <button
+                  type="button"
+                  onClick={onOpenCurrentPlanPicker}
+                  title={`Current plan: ${currentPlan.schemeName} ${currentPlan.name}`}
+                  className="inline-flex min-w-0 items-center gap-1.5 px-2.5 py-1.5 hover:text-sky-700"
+                >
+                  <BookmarkCheck className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+                  <span className="max-w-[165px] truncate">
+                    Current: {SCHEMES[currentPlan.schemeId].shortName}{' '}
+                    {currentPlan.name}
+                  </span>
+                </button>
+                {onClearCurrentPlan && (
+                  <button
+                    type="button"
+                    onClick={onClearCurrentPlan}
+                    aria-label="Clear current plan"
+                    title="Clear current plan"
+                    className="rounded-r-xl border-l border-sky-200 px-1.5 py-1.5 text-sky-700 hover:bg-sky-100 hover:text-rose-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenCurrentPlanPicker}
+                className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50/70 hover:text-sky-900 sm:min-h-0 sm:flex-none"
+              >
+                <Bookmark className="h-3.5 w-3.5 text-sky-600" />
+                <span>My current plan</span>
+              </button>
+            ))}
         </div>
       </div>
 

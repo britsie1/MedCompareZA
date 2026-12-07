@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Award,
+  Calculator,
   ExternalLink,
   FileText,
   HeartPulse,
@@ -26,6 +27,7 @@ interface VerdictPanelProps {
   persona: PersonaDefinition;
   household: HouseholdConfig;
   onInspectPlan: (planId: string) => void;
+  onOpenSimulator?: () => void;
 }
 
 const WINNER_ICONS = [
@@ -48,6 +50,7 @@ export function VerdictPanel({
   persona,
   household,
   onInspectPlan,
+  onOpenSimulator,
 }: VerdictPanelProps) {
   if (comparedPlans.length < 2) return null;
 
@@ -141,6 +144,16 @@ export function VerdictPanel({
               <span>Full breakdown</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
+            {onOpenSimulator && (
+              <button
+                type="button"
+                onClick={onOpenSimulator}
+                className="inline-flex items-center gap-1 py-1 text-xs font-semibold text-violet-700 transition hover:text-violet-800 hover:underline sm:py-0"
+              >
+                <Calculator className="h-3.5 w-3.5" />
+                <span>Simulate annual cost</span>
+              </button>
+            )}
             {topPlan.brochureUrl && (
               <a
                 href={topPlan.brochureUrl}

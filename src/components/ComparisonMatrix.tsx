@@ -61,6 +61,7 @@ interface ComparisonMatrixProps {
   planYear: PlanYear;
   scoredMap: Record<string, ScoredPlanEntry>;
   topPlanId: string | null;
+  currentPlanId?: string | null;
   persona: PersonaDefinition;
   household: HouseholdConfig;
   onTogglePlan: (planId: string) => void;
@@ -90,6 +91,7 @@ export function ComparisonMatrix({
   planYear,
   scoredMap,
   topPlanId,
+  currentPlanId = null,
   persona,
   household,
   onTogglePlan,
@@ -103,6 +105,9 @@ export function ComparisonMatrix({
   onInspectPlan,
   onInspectPlanComments,
 }: ComparisonMatrixProps) {
+  const currentPlanMonthlyTotal = currentPlanId
+    ? scoredMap[currentPlanId]?.pricing.monthlyTotal
+    : undefined;
   const [detailMode, setDetailMode] = useState<'essentials' | 'all'>('essentials');
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [highlightWinners, setHighlightWinners] = useState(true);
@@ -815,8 +820,13 @@ export function ComparisonMatrix({
                             >
                               {isTop ? `${scheme.shortName} ${plan.name}` : plan.name}
                             </button>
-                            <div className="mt-0.5 text-[11px] text-slate-500">
-                              {PLAN_TIER_LABELS[plan.tier]}
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
+                              <span>{PLAN_TIER_LABELS[plan.tier]}</span>
+                              {plan.id === currentPlanId && (
+                                <span className="rounded bg-sky-100 px-1.5 py-0.2 text-[10px] font-bold text-sky-800">
+                                  My Current Plan
+                                </span>
+                              )}
                             </div>
                           </div>
 
@@ -852,6 +862,23 @@ export function ComparisonMatrix({
                           </div>
 
                           {/* Conditional 1-line micro-note */}
+                          {currentPlanMonthlyTotal !== undefined &&
+                            plan.id !== currentPlanId && (() => {
+                              const diff =
+                                entry.pricing.monthlyTotal - currentPlanMonthlyTotal;
+                              if (diff === 0) return null;
+                              return (
+                                <div
+                                  className={`mt-1 text-[10px] font-bold tabular-nums ${
+                                    diff < 0 ? 'text-emerald-700' : 'text-rose-700'
+                                  }`}
+                                >
+                                  {diff < 0
+                                    ? `Save ${formatRand(Math.abs(diff))}/mo vs current`
+                                    : `+${formatRand(diff)}/mo vs current`}
+                                </div>
+                              );
+                            })()}
                           {entry.pricing.freeChildrenCount > 0 ? (
                             <div className="mt-1 text-[10px] font-semibold text-emerald-700">
                               {entry.pricing.freeChildrenCount} kid
@@ -1060,10 +1087,34 @@ export function ComparisonMatrix({
                               #1
                             </span>
                           )}
+                          {plan.id === currentPlanId && (
+                            <span className="rounded bg-sky-100 px-1 text-[9px] font-bold text-sky-800">
+                              Current
+                            </span>
+                          )}
                         </div>
                         <div className="truncate font-display text-xs font-extrabold text-slate-900">
                           {plan.name}
                         </div>
+                        {currentPlanMonthlyTotal !== undefined &&
+                          plan.id !== currentPlanId &&
+                          entry.pricing.monthlyTotal !== currentPlanMonthlyTotal && (
+                            <div
+                              className={`text-[10px] font-bold tabular-nums ${
+                                entry.pricing.monthlyTotal < currentPlanMonthlyTotal
+                                  ? 'text-emerald-700'
+                                  : 'text-rose-700'
+                              }`}
+                            >
+                              {entry.pricing.monthlyTotal < currentPlanMonthlyTotal
+                                ? `Save ${formatRand(
+                                    currentPlanMonthlyTotal - entry.pricing.monthlyTotal,
+                                  )}/mo`
+                                : `+${formatRand(
+                                    entry.pricing.monthlyTotal - currentPlanMonthlyTotal,
+                                  )}/mo`}
+                            </div>
+                          )}
                       </button>
 
                       <button

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import {
   AlertTriangle,
+  Bookmark,
+  BookmarkCheck,
   Check,
   CheckCircle2,
   ExternalLink,
@@ -31,8 +33,10 @@ interface PlanDetailDrawerProps {
   household: HouseholdConfig;
   persona: PersonaDefinition;
   isSelected: boolean;
+  isCurrentPlan?: boolean;
   onClose: () => void;
   onTogglePlan: (planId: string) => void;
+  onToggleCurrentPlan?: (planId: string) => void;
 }
 
 export function PlanDetailDrawer({
@@ -43,8 +47,10 @@ export function PlanDetailDrawer({
   household,
   persona,
   isSelected,
+  isCurrentPlan = false,
   onClose,
   onTogglePlan,
+  onToggleCurrentPlan,
 }: PlanDetailDrawerProps) {
   const commentsSectionRef = useRef<HTMLDivElement>(null);
 
@@ -471,7 +477,7 @@ export function PlanDetailDrawer({
         </div>
 
         {/* Sticky Footer CTA */}
-        <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
           {plan.brochureUrl && (
             <a
               href={plan.brochureUrl}
@@ -481,14 +487,43 @@ export function PlanDetailDrawer({
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 sm:px-3.5"
             >
               <FileText className="h-4 w-4 text-slate-500" />
-              <span>Brochure</span>
+              <span className="hidden sm:inline">Brochure</span>
               <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
             </a>
+          )}
+          {onToggleCurrentPlan && (
+            <button
+              type="button"
+              onClick={() => onToggleCurrentPlan(plan.id)}
+              title={
+                isCurrentPlan
+                  ? 'Clear as your current plan'
+                  : 'Set as your current medical aid plan'
+              }
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition sm:text-sm ${
+                isCurrentPlan
+                  ? 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50/70'
+              }`}
+            >
+              {isCurrentPlan ? (
+                <>
+                  <BookmarkCheck className="h-4 w-4 text-sky-600" />
+                  <span>Current</span>
+                </>
+              ) : (
+                <>
+                  <Bookmark className="h-4 w-4 text-slate-500" />
+                  <span className="sm:hidden">Current?</span>
+                  <span className="hidden sm:inline">Set as Current</span>
+                </>
+              )}
+            </button>
           )}
           <button
             type="button"
             onClick={() => onTogglePlan(plan.id)}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`flex min-w-[140px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               isSelected
                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                 : 'border border-slate-300 bg-slate-900 text-white hover:bg-slate-800'

@@ -38,6 +38,7 @@ interface PlanCatalogProps {
   planYear: PlanYear;
   scoredMap: Record<string, ScoredPlanEntry>;
   selectedPlanIds: string[];
+  currentPlanId?: string | null;
   onTogglePlan: (planId: string) => void;
   onClearSelected: () => void;
   onApplyPreset: (planIds: string[]) => void;
@@ -69,6 +70,7 @@ export function PlanCatalog({
   planYear,
   scoredMap,
   selectedPlanIds,
+  currentPlanId = null,
   onTogglePlan,
   onClearSelected,
   onApplyPreset,
@@ -77,6 +79,9 @@ export function PlanCatalog({
   onInspectPlanComments,
 }: PlanCatalogProps) {
   const { statsByPlan } = useSocial();
+  const currentPlanMonthlyTotal = currentPlanId
+    ? scoredMap[currentPlanId]?.pricing.monthlyTotal
+    : undefined;
   const presets = useMemo(() => getComparisonPresets(planYear), [planYear]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedScheme, setSelectedScheme] = useState<SchemeId | 'all'>('all');
@@ -711,13 +716,18 @@ export function PlanCatalog({
                   {/* Zone 2: Quiet Metadata + Plan Name + Match Score */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                         <span
                           className={`h-2 w-2 shrink-0 rounded-full ${scheme.dotClass}`}
                         />
                         <span className="truncate">
                           {scheme.shortName} · {PLAN_TIER_LABELS[plan.tier]}
                         </span>
+                        {plan.id === currentPlanId && (
+                          <span className="rounded bg-sky-100 px-1.5 py-0.2 text-[10px] font-bold text-sky-800">
+                            My Current Plan
+                          </span>
+                        )}
                       </div>
                       <button
                         type="button"
@@ -761,6 +771,25 @@ export function PlanCatalog({
                         </div>
                         <PlanYearBadge plan={plan} yoy={entry.yoy} compact />
                       </div>
+                      {currentPlanMonthlyTotal !== undefined &&
+                        plan.id !== currentPlanId &&
+                        entry.pricing.monthlyTotal !== currentPlanMonthlyTotal && (
+                          <div
+                            className={`text-[10px] font-bold tabular-nums ${
+                              entry.pricing.monthlyTotal < currentPlanMonthlyTotal
+                                ? 'text-emerald-700'
+                                : 'text-rose-700'
+                            }`}
+                          >
+                            {entry.pricing.monthlyTotal < currentPlanMonthlyTotal
+                              ? `Save ${formatRand(
+                                  currentPlanMonthlyTotal - entry.pricing.monthlyTotal,
+                                )}/mo vs current`
+                              : `+${formatRand(
+                                  entry.pricing.monthlyTotal - currentPlanMonthlyTotal,
+                                )}/mo vs current`}
+                          </div>
+                        )}
                       {entry.pricing.freeChildrenCount > 0 ? (
                         <div className="text-[10px] font-semibold text-emerald-700">
                           {entry.pricing.freeChildrenCount} child free

@@ -6,7 +6,7 @@ import {
 } from '../types/medicalAid';
 import { DEFAULT_COMPARE_IDS } from '../data/plans';
 
-export type ActiveView = 'compare' | 'browse';
+export type ActiveView = 'compare' | 'simulate' | 'browse';
 
 export interface PersistedAppState {
   selectedPlanIds: string[];
@@ -14,6 +14,7 @@ export interface PersistedAppState {
   personaId: PersonaId;
   activeView: ActiveView;
   planYear: PlanYear;
+  currentPlanId?: string | null;
 }
 
 const STORAGE_KEY = 'medcompare_za_state_v1';
@@ -79,13 +80,18 @@ export function parseUrlQuery(
   }
 
   const viewParam = params.get('view');
-  if (viewParam === 'compare' || viewParam === 'browse') {
+  if (viewParam === 'compare' || viewParam === 'simulate' || viewParam === 'browse') {
     result.activeView = viewParam;
   }
 
   const yearParam = parsePlanYear(params.get('year'));
   if (yearParam !== undefined) {
     result.planYear = yearParam;
+  }
+
+  const currentParam = params.get('current')?.trim();
+  if (currentParam && validPlanIds.has(currentParam)) {
+    result.currentPlanId = currentParam;
   }
 
   return result;
@@ -102,6 +108,9 @@ export function buildUrlQuery(state: PersistedAppState): string {
   params.set('persona', state.personaId);
   params.set('view', state.activeView);
   params.set('year', String(state.planYear));
+  if (state.currentPlanId) {
+    params.set('current', state.currentPlanId);
+  }
   return `?${params.toString()}`;
 }
 
@@ -135,12 +144,22 @@ export function readStateFromUrl(validPlanIds: Set<string>): PersistedAppState {
       if (parsed.personaId && VALID_PERSONAS.has(parsed.personaId)) {
         stored.personaId = parsed.personaId;
       }
-      if (parsed.activeView === 'compare' || parsed.activeView === 'browse') {
+      if (
+        parsed.activeView === 'compare' ||
+        parsed.activeView === 'simulate' ||
+        parsed.activeView === 'browse'
+      ) {
         stored.activeView = parsed.activeView;
       }
       const parsedYear = parsePlanYear(parsed.planYear);
       if (parsedYear !== undefined) {
         stored.planYear = parsedYear;
+      }
+      if (
+        typeof parsed.currentPlanId === 'string' &&
+        validPlanIds.has(parsed.currentPlanId)
+      ) {
+        stored.currentPlanId = parsed.currentPlanId;
       }
     }
   } catch {
@@ -159,6 +178,7 @@ export function readStateFromUrl(validPlanIds: Set<string>): PersistedAppState {
     personaId: fromUrl.personaId ?? stored.personaId ?? defaults.personaId,
     activeView: fromUrl.activeView ?? stored.activeView ?? defaults.activeView,
     planYear: fromUrl.planYear ?? stored.planYear ?? defaults.planYear,
+    currentPlanId: fromUrl.currentPlanId ?? stored.currentPlanId ?? null,
   };
 }
 

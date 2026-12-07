@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  Calculator,
   Check,
   ChevronDown,
   Columns3,
@@ -190,7 +191,7 @@ export function HeaderBar({
           </div>
         </div>
 
-        {/* Center: Desktop 2-Tab View Switcher */}
+        {/* Center: Desktop 3-Tab View Switcher */}
         <nav
           aria-label="Primary view"
           className="hidden shrink-0 rounded-xl border border-slate-200 bg-slate-100 p-1 md:inline-flex"
@@ -198,7 +199,7 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onChangeView('compare')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all lg:px-3 ${
               activeView === 'compare'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -219,8 +220,21 @@ export function HeaderBar({
 
           <button
             type="button"
+            onClick={() => onChangeView('simulate')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all lg:px-3 ${
+              activeView === 'simulate'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Calculator className="h-3.5 w-3.5 text-emerald-600" />
+            <span>Simulate</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => onChangeView('browse')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all lg:px-3 ${
               activeView === 'browse'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -505,18 +519,18 @@ export function HeaderBar({
       <div className="border-t border-slate-100 px-3 py-1.5 md:hidden">
         <nav
           aria-label="Primary view"
-          className="grid w-full grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-0.5"
+          className="grid w-full grid-cols-3 rounded-xl border border-slate-200 bg-slate-100 p-0.5"
         >
           <button
             type="button"
             onClick={() => onChangeView('compare')}
-            className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold transition-all ${
               activeView === 'compare'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Columns3 className="h-3.5 w-3.5 text-emerald-600" />
+            <Columns3 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
             <span>Compare</span>
             <span
               className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
@@ -531,15 +545,28 @@ export function HeaderBar({
 
           <button
             type="button"
+            onClick={() => onChangeView('simulate')}
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold transition-all ${
+              activeView === 'simulate'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Calculator className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+            <span>Simulate</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => onChangeView('browse')}
-            className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold transition-all ${
               activeView === 'browse'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <LayoutGrid className="h-3.5 w-3.5 text-slate-500" />
-            <span>Explore {totalPlansCount} Plans</span>
+            <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <span className="truncate">Explore</span>
           </button>
         </nav>
       </div>
