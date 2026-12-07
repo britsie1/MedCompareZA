@@ -1,0 +1,968 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import type {
+  MedicalAidPlan,
+  PlanTier,
+  PlanYear,
+  SchemeId,
+  ScoredPlanEntry,
+} from '../types/medicalAid';
+import { getComparisonPresets } from '../data/plans';
+import {
+  PLAN_TIER_LABELS,
+  SCHEMES,
+  SCHEME_LIST,
+} from '../data/schemes';
+import { formatRand } from '../lib/pricing';
+import { computeNetScore } from '../lib/socialLogic';
+import { useSocial } from '../context/SocialContext';
+import { PlanYearBadge } from './PlanYearBadge';
+import { PlanVoteButtons } from './PlanVoteButtons';
+
+interface PlanCatalogProps {
+  plans: MedicalAidPlan[];
+  planYear: PlanYear;
+  scoredMap: Record<string, ScoredPlanEntry>;
+  selectedPlanIds: string[];
+  onTogglePlan: (planId: string) => void;
+  onClearSelected: () => void;
+  onApplyPreset: (planIds: string[]) => void;
+  onGoToCompare: () => void;
+  onInspectPlan: (planId: string) => void;
+  onInspectPlanComments: (planId: string) => void;
+}
+
+type SortOption =
+  | 'best_match'
+  | 'lowest_cost'
+  | 'lowest_increase'
+  | 'most_liked'
+  | 'highest_hospital'
+  | 'highest_msa'
+  | 'most_chronic';
+
+const TIER_FILTERS: Array<{ id: PlanTier | 'all'; label: string }> = [
+  { id: 'all', label: 'All Tiers' },
+  { id: 'income_banded', label: 'Income-Banded' },
+  { id: 'hospital', label: 'Hospital Plans' },
+  { id: 'smart_digital', label: 'Smart / Digital' },
+  { id: 'savings', label: 'Savings Plans' },
+  { id: 'comprehensive', label: 'Comprehensive' },
+];
+
+export function PlanCatalog({
+  plans,
+  planYear,
+  scoredMap,
+  selectedPlanIds,
+  onTogglePlan,
+  onClearSelected,
+  onApplyPreset,
+  onGoToCompare,
+  onInspectPlan,
+  onInspectPlanComments,
+}: PlanCatalogProps) {
+  const { statsByPlan } = useSocial();
+  const presets = useMemo(() => getComparisonPresets(planYear), [planYear]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedScheme, setSelectedScheme] = useState<SchemeId | 'all'>('all');
+  const [selectedTier, setSelectedTier] = useState<PlanTier | 'all'>('all');
+  const [onlyAnyHospital, setOnlyAnyHospital] = useState(false);
+  const [onlyHighSpecialist, setOnlyHighSpecialist] = useState(false);
+  const [onlyWithMsa, setOnlyWithMsa] = useState(false);
+  const [onlyExtendedChronic, setOnlyExtendedChronic] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>('best_match');
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [showPresetsMenu, setShowPresetsMenu] = useState(false);
+  const [mobileDockExpanded, setMobileDockExpanded] = useState(false);
+
+  const presetsMenuRef = useRef<HTMLDivElement>(null);
+  const mobileDockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showPresetsMenu) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowPresetsMenu(false);
+    };
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        presetsMenuRef.current &&
+        !presetsMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowPresetsMenu(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [showPresetsMenu]);
+
+  useEffect(() => {
+    if (!mobileDockExpanded) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileDockExpanded(false);
+    };
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        mobileDockRef.current &&
+        !mobileDockRef.current.contains(e.target as Node)
+      ) {
+        setMobileDockExpanded(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [mobileDockExpanded]);
+
+  useEffect(() => {
+    if (selectedPlanIds.length === 0) {
+      setMobileDockExpanded(false);
+    }
+  }, [selectedPlanIds.length]);
+
+  const maxHouseholdBudgetCeiling = useMemo(() => {
+    let maxVal = 0;
+    for (const plan of plans) {
+      const price = scoredMap[plan.id]?.pricing.monthlyTotal ?? 0;
+      if (price > maxVal) maxVal = price;
+    }
+    return Math.ceil(maxVal / 500) * 500;
+  }, [plans, scoredMap]);
+
+  const [maxBudget, setMaxBudget] = useState<number | null>(null);
+  const effectiveMaxBudget =
+    maxBudget === null || maxBudget > maxHouseholdBudgetCeiling
+      ? maxHouseholdBudgetCeiling
+      : maxBudget;
+
+  const selectedSet = useMemo(() => new Set(selectedPlanIds), [selectedPlanIds]);
+
+  const advancedFilterCount =
+    (selectedScheme !== 'all' ? 1 : 0) +
+    (onlyAnyHospital ? 1 : 0) +
+    (onlyHighSpecialist ? 1 : 0) +
+    (onlyWithMsa ? 1 : 0) +
+    (onlyExtendedChronic ? 1 : 0);
+
+  const effectiveSortBy: SortOption =
+    planYear !== 2027 && sortBy === 'lowest_increase' ? 'best_match' : sortBy;
+
+  const filteredPlans = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    return plans
+      .filter((plan) => {
+        if (selectedScheme !== 'all' && plan.schemeId !== selectedScheme) {
+          return false;
+        }
+        if (selectedTier !== 'all' && plan.tier !== selectedTier) {
+          return false;
+        }
+        const entry = scoredMap[plan.id]!;
+        if (entry.pricing.monthlyTotal > effectiveMaxBudget) {
+          return false;
+        }
+        if (onlyAnyHospital && plan.hospitalAccess !== 'any') {
+          return false;
+        }
+        if (onlyHighSpecialist && plan.specialistRatePercent < 200) {
+          return false;
+        }
+        if (onlyWithMsa && plan.msaPercentage === 0) {
+          return false;
+        }
+        if (onlyExtendedChronic && plan.chronicConditionsCount <= 27) {
+          return false;
+        }
+        if (q) {
+          const haystack = [
+            plan.name,
+            plan.schemeName,
+            PLAN_TIER_LABELS[plan.tier],
+            plan.tagline,
+            plan.hospitalNetworkLabel,
+            plan.dayToDaySummary,
+            plan.chronicSummary,
+            plan.maternitySummary,
+            ...plan.highlights,
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const entryA = scoredMap[a.id]!;
+        const entryB = scoredMap[b.id]!;
+
+        switch (effectiveSortBy) {
+          case 'lowest_cost':
+            return entryA.pricing.monthlyTotal - entryB.pricing.monthlyTotal;
+          case 'lowest_increase': {
+            const pctA = entryA.yoy?.percentChange ?? Number.POSITIVE_INFINITY;
+            const pctB = entryB.yoy?.percentChange ?? Number.POSITIVE_INFINITY;
+            if (pctA !== pctB) return pctA - pctB;
+            return entryA.pricing.monthlyTotal - entryB.pricing.monthlyTotal;
+          }
+          case 'most_liked': {
+            const netDiff =
+              computeNetScore(statsByPlan[b.id]) -
+              computeNetScore(statsByPlan[a.id]);
+            if (netDiff !== 0) return netDiff;
+            const likesDiff =
+              (statsByPlan[b.id]?.likes ?? 0) - (statsByPlan[a.id]?.likes ?? 0);
+            if (likesDiff !== 0) return likesDiff;
+            return entryB.score.overall - entryA.score.overall;
+          }
+          case 'highest_hospital': {
+            const diff = entryB.score.subScores.hospital - entryA.score.subScores.hospital;
+            return diff !== 0 ? diff : entryA.pricing.monthlyTotal - entryB.pricing.monthlyTotal;
+          }
+          case 'highest_msa': {
+            const diff = entryB.pricing.annualMsa - entryA.pricing.annualMsa;
+            return diff !== 0 ? diff : entryB.score.overall - entryA.score.overall;
+          }
+          case 'most_chronic': {
+            const diff = b.chronicConditionsCount - a.chronicConditionsCount;
+            return diff !== 0 ? diff : entryB.score.overall - entryA.score.overall;
+          }
+          case 'best_match':
+          default: {
+            const diff = entryB.score.overall - entryA.score.overall;
+            return diff !== 0 ? diff : entryA.pricing.monthlyTotal - entryB.pricing.monthlyTotal;
+          }
+        }
+      });
+  }, [
+    plans,
+    scoredMap,
+    statsByPlan,
+    selectedScheme,
+    selectedTier,
+    effectiveMaxBudget,
+    onlyAnyHospital,
+    onlyHighSpecialist,
+    onlyWithMsa,
+    onlyExtendedChronic,
+    searchQuery,
+    effectiveSortBy,
+  ]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedScheme('all');
+    setSelectedTier('all');
+    setOnlyAnyHospital(false);
+    setOnlyHighSpecialist(false);
+    setOnlyWithMsa(false);
+    setOnlyExtendedChronic(false);
+    setMaxBudget(null);
+    setSortBy('best_match');
+  };
+
+  const activeFilterTags = useMemo(() => {
+    const tags: Array<{ key: string; label: string; onClear: () => void }> = [];
+    if (searchQuery.trim() !== '') {
+      tags.push({
+        key: 'search',
+        label: `"${searchQuery.trim()}"`,
+        onClear: () => setSearchQuery(''),
+      });
+    }
+    if (selectedScheme !== 'all') {
+      tags.push({
+        key: 'scheme',
+        label: SCHEMES[selectedScheme].shortName,
+        onClear: () => setSelectedScheme('all'),
+      });
+    }
+    if (selectedTier !== 'all') {
+      tags.push({
+        key: 'tier',
+        label: PLAN_TIER_LABELS[selectedTier],
+        onClear: () => setSelectedTier('all'),
+      });
+    }
+    if (effectiveMaxBudget < maxHouseholdBudgetCeiling) {
+      tags.push({
+        key: 'budget',
+        label: `≤ ${formatRand(effectiveMaxBudget)}/mo`,
+        onClear: () => setMaxBudget(null),
+      });
+    }
+    if (onlyAnyHospital) {
+      tags.push({
+        key: 'any_hosp',
+        label: 'Any Private Hospital',
+        onClear: () => setOnlyAnyHospital(false),
+      });
+    }
+    if (onlyHighSpecialist) {
+      tags.push({
+        key: 'spec_200',
+        label: '200%+ Specialist',
+        onClear: () => setOnlyHighSpecialist(false),
+      });
+    }
+    if (onlyWithMsa) {
+      tags.push({
+        key: 'msa',
+        label: 'Has MSA',
+        onClear: () => setOnlyWithMsa(false),
+      });
+    }
+    if (onlyExtendedChronic) {
+      tags.push({
+        key: 'chronic',
+        label: '>27 Chronic',
+        onClear: () => setOnlyExtendedChronic(false),
+      });
+    }
+    return tags;
+  }, [
+    searchQuery,
+    selectedScheme,
+    selectedTier,
+    effectiveMaxBudget,
+    maxHouseholdBudgetCeiling,
+    onlyAnyHospital,
+    onlyHighSpecialist,
+    onlyWithMsa,
+    onlyExtendedChronic,
+  ]);
+
+  const selectedPlanObjects = useMemo(() => {
+    const map = new Map(plans.map((p) => [p.id, p]));
+    return selectedPlanIds
+      .map((id) => map.get(id))
+      .filter((p): p is MedicalAidPlan => Boolean(p));
+  }, [plans, selectedPlanIds]);
+
+  const desktopVisibleDockPlans =
+    selectedPlanObjects.length > 4
+      ? selectedPlanObjects.slice(0, 3)
+      : selectedPlanObjects;
+  const desktopOverflowCount =
+    selectedPlanObjects.length - desktopVisibleDockPlans.length;
+
+  return (
+    <section className="space-y-4 pb-20">
+      {/* Streamlined Search & Filter Panel */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
+        {/* Row 1: Search, Sort, More Filters, Presets Dropdown */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[210px] flex-1">
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search plans, schemes, or features (e.g. Classic Saver, 200%, KeyCare)..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-8 pl-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-sm"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute top-2 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <select
+            id="sort-plans"
+            aria-label="Sort plans by"
+            value={effectiveSortBy}
+            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
+          >
+            <option value="best_match">Sort: Best Match</option>
+            <option value="lowest_cost">Sort: Lowest Cost</option>
+            {planYear === 2027 && (
+              <option value="lowest_increase">Sort: Lowest 2027 Increase</option>
+            )}
+            <option value="most_liked">Sort: Most Liked</option>
+            <option value="highest_hospital">Sort: Hospital Cover</option>
+            <option value="highest_msa">Sort: Annual MSA</option>
+            <option value="most_chronic">Sort: Chronic Cover</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setShowMoreFilters((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              showMoreFilters || advancedFilterCount > 0
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>More Filters</span>
+            {advancedFilterCount > 0 && (
+              <span className="rounded-full bg-emerald-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                {advancedFilterCount}
+              </span>
+            )}
+          </button>
+
+          <div className="relative" ref={presetsMenuRef}>
+            <button
+              type="button"
+              onClick={() => setShowPresetsMenu((prev) => !prev)}
+              aria-expanded={showPresetsMenu}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Presets</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                  showPresetsMenu ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {showPresetsMenu && (
+              <div className="absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      onApplyPreset(preset.planIds);
+                      setShowPresetsMenu(false);
+                    }}
+                    className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-emerald-50"
+                  >
+                    <span className="text-xs font-bold text-slate-900">
+                      {preset.label}
+                    </span>
+                    <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                      {preset.description}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Tier Pills + Compact Budget Slider */}
+        <div className="mt-2.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            {TIER_FILTERS.map((tier) => (
+              <button
+                key={tier.id}
+                type="button"
+                onClick={() => setSelectedTier(tier.id)}
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  selectedTier === tier.id
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {tier.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <span className="text-xs font-semibold text-slate-600">
+              Max Budget:
+            </span>
+            <input
+              type="range"
+              min={1000}
+              max={maxHouseholdBudgetCeiling}
+              step={500}
+              aria-label="Maximum monthly household budget"
+              value={effectiveMaxBudget}
+              onChange={(e) => setMaxBudget(Number(e.target.value))}
+              className="w-28 cursor-pointer accent-emerald-600 sm:w-36"
+            />
+            <span className="w-16 text-right text-xs font-extrabold tabular-nums text-emerald-700">
+              {effectiveMaxBudget >= maxHouseholdBudgetCeiling
+                ? 'Any'
+                : `≤ ${formatRand(effectiveMaxBudget)}`}
+            </span>
+          </div>
+        </div>
+
+        {/* Collapsible More Filters (Scheme + Must-Have Chips) */}
+        {showMoreFilters && (
+          <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-bold tracking-wide text-slate-400 uppercase">
+                Scheme:
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedScheme('all')}
+                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  selectedScheme === 'all'
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                All Schemes
+              </button>
+              {SCHEME_LIST.map((scheme) => {
+                const active = selectedScheme === scheme.id;
+                return (
+                  <button
+                    key={scheme.id}
+                    type="button"
+                    onClick={() => setSelectedScheme(scheme.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      active
+                        ? `${scheme.badgeBgClass} ${scheme.badgeTextClass} ${scheme.badgeBorderClass} ring-1 ring-current`
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={`h-2 w-2 rounded-full ${scheme.dotClass}`} />
+                    {scheme.shortName}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-bold tracking-wide text-slate-400 uppercase">
+                Must Have:
+              </span>
+              {[
+                {
+                  label: 'Any Private Hospital',
+                  checked: onlyAnyHospital,
+                  toggle: () => setOnlyAnyHospital((v) => !v),
+                },
+                {
+                  label: '200%+ Specialist Rate',
+                  checked: onlyHighSpecialist,
+                  toggle: () => setOnlyHighSpecialist((v) => !v),
+                },
+                {
+                  label: 'Includes Savings (MSA)',
+                  checked: onlyWithMsa,
+                  toggle: () => setOnlyWithMsa((v) => !v),
+                },
+                {
+                  label: 'Extended Chronic (>27)',
+                  checked: onlyExtendedChronic,
+                  toggle: () => setOnlyExtendedChronic((v) => !v),
+                },
+              ].map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={chip.toggle}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                    chip.checked
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {chip.checked && <Check className="h-3 w-3" />}
+                  <span>{chip.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Result Count Bar + Removable Active Filter Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span>
+            Showing <strong className="font-bold text-slate-900">{filteredPlans.length}</strong>{' '}
+            of {plans.length} plans
+          </span>
+
+          {activeFilterTags.map((tag) => (
+            <button
+              key={tag.key}
+              type="button"
+              onClick={tag.onClear}
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              <span>{tag.label}</span>
+              <X className="h-3 w-3" />
+            </button>
+          ))}
+
+          {activeFilterTags.length > 0 && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="ml-1 font-semibold text-rose-600 hover:underline"
+            >
+              Reset all
+            </button>
+          )}
+        </div>
+
+        {selectedPlanIds.length > 0 && (
+          <button
+            type="button"
+            onClick={onGoToCompare}
+            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+          >
+            Compare ({selectedPlanIds.length})
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Plans Grid */}
+      {filteredPlans.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+          <h3 className="font-display text-base font-bold text-slate-900">
+            No medical aid plans match these exact filters
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            Try raising your monthly budget slider or clearing one of the active filters.
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            Reset All Filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filteredPlans.map((plan) => {
+            const entry = scoredMap[plan.id]!;
+            const scheme = SCHEMES[plan.schemeId];
+            const isSelected = selectedSet.has(plan.id);
+            const isStateChronic = plan.chronicChannel === 'state_only';
+
+            return (
+              <article
+                key={plan.id}
+                className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white transition-all ${
+                  isSelected
+                    ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm'
+                    : 'border-slate-200 shadow-xs hover:border-slate-300'
+                }`}
+              >
+                {/* Zone 1: Subtle Top Accent Bar */}
+                <div className={`h-1 w-full ${scheme.accentBarClass}`} />
+
+                <div className="flex flex-1 flex-col p-4">
+                  {/* Zone 2: Quiet Metadata + Plan Name + Match Score */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${scheme.dotClass}`}
+                        />
+                        <span className="truncate">
+                          {scheme.shortName} · {PLAN_TIER_LABELS[plan.tier]}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onInspectPlan(plan.id)}
+                        className="mt-0.5 text-left font-display text-base font-extrabold leading-snug text-slate-900 transition hover:text-emerald-700"
+                      >
+                        {plan.name}
+                      </button>
+                    </div>
+
+                    <div
+                      className={`shrink-0 rounded-xl border px-2 py-1 text-center ${
+                        entry.score.overall >= 80
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : entry.score.overall >= 65
+                            ? 'border-sky-200 bg-sky-50 text-sky-800'
+                            : 'border-slate-200 bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      <div className="text-sm font-extrabold leading-none tabular-nums">
+                        {entry.score.overall}
+                        <span className="text-[10px] font-semibold opacity-70">
+                          /100
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[9px] font-bold uppercase">
+                        {entry.score.fitLabel}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Zone 3: Clean Price Strip */}
+                  <div className="mt-2.5 flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2">
+                    <div>
+                      <div className="flex flex-wrap items-baseline gap-1.5">
+                        <div className="text-lg font-extrabold leading-tight tabular-nums text-slate-900">
+                          {formatRand(entry.pricing.monthlyTotal)}
+                          <span className="text-xs font-medium text-slate-500">
+                            /mo
+                          </span>
+                        </div>
+                        <PlanYearBadge plan={plan} yoy={entry.yoy} compact />
+                      </div>
+                      {entry.pricing.freeChildrenCount > 0 ? (
+                        <div className="text-[10px] font-semibold text-emerald-700">
+                          {entry.pricing.freeChildrenCount} child free
+                        </div>
+                      ) : entry.pricing.activeIncomeBandLabel ? (
+                        <div className="text-[10px] font-medium text-violet-700">
+                          Band: {entry.pricing.activeIncomeBandLabel}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="text-right">
+                      <div className="text-xs font-bold tabular-nums text-slate-800">
+                        {entry.pricing.annualMsa > 0
+                          ? `${formatRand(entry.pricing.annualMsa)}/yr MSA`
+                          : 'No MSA'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {plan.msaPercentage > 0
+                          ? `${plan.msaPercentage}% savings`
+                          : plan.hasAtb
+                            ? 'Insured thresholds'
+                            : 'Risk funded'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Zone 4: 3 Concise Inline Spec Items */}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
+                      {plan.specialistRatePercent}% specialists
+                    </span>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
+                      {plan.hospitalAccess === 'any'
+                        ? 'Any hospital'
+                        : plan.hospitalAccess === 'configurable'
+                          ? 'Configurable'
+                          : 'Network hospital'}
+                    </span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 ${
+                        isStateChronic
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {plan.chronicConditionsCount} chronic
+                      {isStateChronic ? ' (State)' : ''}
+                    </span>
+                  </div>
+
+                  {/* Zone 5: 1 Crisp Key Takeaway (or critical State-only warning) */}
+                  <div className="mt-2.5 text-xs">
+                    {isStateChronic && plan.watchOuts[0] ? (
+                      <div className="flex items-start gap-1.5 text-amber-900">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                        <span className="line-clamp-2">{plan.watchOuts[0]}</span>
+                      </div>
+                    ) : plan.highlights[0] ? (
+                      <div className="flex items-start gap-1.5 text-slate-600">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <span className="line-clamp-2">{plan.highlights[0]}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* Zone 5.5: Social Likes/Dislikes & Comments */}
+                <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2">
+                  <PlanVoteButtons
+                    planId={plan.id}
+                    planName={plan.name}
+                    size="sm"
+                    showCommentButton
+                    onOpenComments={() => onInspectPlanComments(plan.id)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onInspectPlanComments(plan.id)}
+                    className="text-[11px] font-semibold text-slate-500 transition hover:text-emerald-700"
+                  >
+                    Discuss
+                  </button>
+                </div>
+
+                {/* Zone 6: Clean Footer (Details + Compare Toggle) */}
+                <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onInspectPlan(plan.id)}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onTogglePlan(plan.id)}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      isSelected
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-800'
+                    }`}
+                  >
+                    {isSelected ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Comparing</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Compare</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Fixed Floating Compare Dock (~54px single row on Desktop & Mobile) */}
+      {selectedPlanIds.length > 0 && (
+        <div
+          ref={mobileDockRef}
+          className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-4xl rounded-2xl border border-slate-700/80 bg-slate-900/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md"
+        >
+          {/* Mobile Expanded Selected Plans Popover */}
+          {mobileDockExpanded && (
+            <div className="mb-2.5 max-h-48 space-y-1 overflow-y-auto border-b border-slate-700/80 pb-2.5 sm:hidden">
+              {selectedPlanObjects.map((plan) => {
+                const scheme = SCHEMES[plan.schemeId];
+                return (
+                  <div
+                    key={`dock-mob-${plan.id}`}
+                    className="flex items-center justify-between rounded-xl bg-slate-800/80 px-2.5 py-1.5 text-xs"
+                  >
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${scheme.dotClass}`}
+                      />
+                      <span className="truncate font-semibold text-white">
+                        {scheme.shortName} {plan.name}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onTogglePlan(plan.id)}
+                      aria-label={`Remove ${plan.name}`}
+                      className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Single-Row Dock Bar */}
+          <div className="flex items-center justify-between gap-2">
+            {/* Desktop Pills */}
+            <div className="hidden min-w-0 flex-1 items-center gap-1.5 sm:flex">
+              {desktopVisibleDockPlans.map((plan) => {
+                const scheme = SCHEMES[plan.schemeId];
+                return (
+                  <span
+                    key={`dock-desk-${plan.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-100"
+                  >
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${scheme.dotClass}`}
+                    />
+                    <span className="max-w-[140px] truncate">
+                      {scheme.shortName} {plan.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onTogglePlan(plan.id)}
+                      aria-label={`Remove ${plan.name}`}
+                      className="rounded-full p-0.5 text-slate-400 hover:bg-slate-700 hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                );
+              })}
+              {desktopOverflowCount > 0 && (
+                <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300">
+                  +{desktopOverflowCount} more
+                </span>
+              )}
+            </div>
+
+            {/* Mobile Summary Trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileDockExpanded((prev) => !prev)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-slate-100 sm:hidden"
+            >
+              <span>
+                {selectedPlanIds.length} plan
+                {selectedPlanIds.length === 1 ? '' : 's'} selected
+              </span>
+              {mobileDockExpanded ? (
+                <ChevronDown className="h-4 w-4 text-slate-400" />
+              ) : (
+                <ChevronUp className="h-4 w-4 text-slate-400" />
+              )}
+            </button>
+
+            {/* Shared Right Actions */}
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={onClearSelected}
+                className="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={onGoToCompare}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+              >
+                <span className="sm:hidden">Compare ({selectedPlanIds.length})</span>
+                <span className="hidden sm:inline">
+                  Compare {selectedPlanIds.length} Plans
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

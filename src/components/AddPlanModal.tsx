@@ -1,0 +1,268 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Plus, Search, X } from 'lucide-react';
+import type {
+  MedicalAidPlan,
+  SchemeId,
+  ScoredPlanEntry,
+} from '../types/medicalAid';
+import { PLAN_TIER_LABELS, SCHEMES, SCHEME_LIST } from '../data/schemes';
+import { formatRand } from '../lib/pricing';
+import { PlanYearBadge } from './PlanYearBadge';
+
+interface AddPlanModalProps {
+  isOpen: boolean;
+  allPlans: MedicalAidPlan[];
+  comparedPlanIds: string[];
+  scoredMap: Record<string, ScoredPlanEntry>;
+  onTogglePlan: (planId: string) => void;
+  onClose: () => void;
+}
+
+export function AddPlanModal({
+  isOpen,
+  allPlans,
+  comparedPlanIds,
+  scoredMap,
+  onTogglePlan,
+  onClose,
+}: AddPlanModalProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedScheme, setSelectedScheme] = useState<SchemeId | 'all'>('all');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  const comparedSet = useMemo(
+    () => new Set(comparedPlanIds),
+    [comparedPlanIds],
+  );
+
+  const filteredPlans = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allPlans
+      .filter((plan) => {
+        if (selectedScheme !== 'all' && plan.schemeId !== selectedScheme) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          plan.name.toLowerCase().includes(q) ||
+          plan.schemeName.toLowerCase().includes(q) ||
+          PLAN_TIER_LABELS[plan.tier].toLowerCase().includes(q) ||
+          plan.tagline.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        const diff =
+          (scoredMap[b.id]?.score.overall ?? 0) -
+          (scoredMap[a.id]?.score.overall ?? 0);
+        if (diff !== 0) return diff;
+        return (
+          (scoredMap[a.id]?.pricing.monthlyTotal ?? 0) -
+          (scoredMap[b.id]?.pricing.monthlyTotal ?? 0)
+        );
+      });
+  }, [allPlans, searchQuery, selectedScheme, scoredMap]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Add medical aid plans to comparison"
+    >
+      <div
+        className="flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div>
+            <h2 className="font-display text-base font-extrabold text-slate-900">
+              Add Plans to Compare
+            </h2>
+            <p className="text-xs text-slate-500">
+              Click any plan to add or remove it immediately. Sorted by Match Score.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close add plan modal"
+            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Search & Scheme Filter */}
+        <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search plan name, scheme, or tier (e.g. Classic Saver, Beat 2, KeyCare)..."
+              autoFocus
+              className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-8 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear plan search"
+                className="absolute top-2 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedScheme('all')}
+              className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                selectedScheme === 'all'
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              All Schemes
+            </button>
+            {SCHEME_LIST.map((scheme) => {
+              const active = selectedScheme === scheme.id;
+              return (
+                <button
+                  key={scheme.id}
+                  type="button"
+                  onClick={() => setSelectedScheme(scheme.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                    active
+                      ? `${scheme.badgeBgClass} ${scheme.badgeTextClass} ${scheme.badgeBorderClass}`
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${scheme.dotClass}`} />
+                  {scheme.shortName}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Plan List */}
+        <div className="max-h-[55vh] divide-y divide-slate-100 overflow-y-auto px-3 py-1">
+          {filteredPlans.length === 0 ? (
+            <div className="py-10 text-center text-sm text-slate-500">
+              No plans match your search.
+            </div>
+          ) : (
+            filteredPlans.map((plan) => {
+              const entry = scoredMap[plan.id]!;
+              const scheme = SCHEMES[plan.schemeId];
+              const isAdded = comparedSet.has(plan.id);
+
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  onClick={() => onTogglePlan(plan.id)}
+                  className={`my-1 flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                    isAdded
+                      ? 'bg-emerald-50/80 ring-1 ring-emerald-200'
+                      : 'hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${scheme.dotClass}`}
+                      />
+                      <span className="font-display text-sm font-bold text-slate-900">
+                        {scheme.shortName} {plan.name}
+                      </span>
+                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                        {PLAN_TIER_LABELS[plan.tier]}
+                      </span>
+                      <PlanYearBadge plan={plan} yoy={entry.yoy} compact />
+                    </div>
+                    <div className="mt-0.5 truncate text-xs text-slate-500">
+                      {entry.score.overall}/100 {entry.score.fitLabel} ·{' '}
+                      {plan.specialistRatePercent}% specialists ·{' '}
+                      {plan.hospitalAccess === 'any'
+                        ? 'Any hospital'
+                        : 'Network hospital'}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <div className="text-right">
+                      <div className="text-sm font-extrabold tabular-nums text-slate-900">
+                        {formatRand(entry.pricing.monthlyTotal)}
+                        <span className="text-[11px] font-medium text-slate-500">
+                          /mo
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {entry.pricing.annualMsa > 0
+                          ? `${formatRand(entry.pricing.annualMsa)}/yr MSA`
+                          : 'Risk / Hospital'}
+                      </div>
+                    </div>
+
+                    <span
+                      className={`inline-flex w-20 items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+                        isAdded
+                          ? 'bg-emerald-600 text-white'
+                          : 'border border-slate-200 bg-white text-slate-700'
+                      }`}
+                    >
+                      {isAdded ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          Added
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-3.5 w-3.5" />
+                          Add
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-3">
+          <span className="text-xs font-semibold text-slate-600">
+            Comparing{' '}
+            <strong className="text-slate-900">{comparedPlanIds.length}</strong>{' '}
+            plan{comparedPlanIds.length === 1 ? '' : 's'}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
