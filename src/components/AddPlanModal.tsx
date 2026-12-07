@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import type {
   MedicalAidPlan,
@@ -7,6 +7,7 @@ import type {
 } from '../types/medicalAid';
 import { PLAN_TIER_LABELS, SCHEMES, SCHEME_LIST } from '../data/schemes';
 import { formatRand } from '../lib/pricing';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import { PlanYearBadge } from './PlanYearBadge';
 
 interface AddPlanModalProps {
@@ -28,9 +29,18 @@ export function AddPlanModal({
 }: AddPlanModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedScheme, setSelectedScheme] = useState<SchemeId | 'all'>('all');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(pointer: fine)').matches
+    ) {
+      searchInputRef.current?.focus();
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -74,18 +84,18 @@ export function AddPlanModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Add medical aid plans to comparison"
     >
       <div
-        className="flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5">
           <div>
             <h2 className="font-display text-base font-extrabold text-slate-900">
               Add Plans to Compare
@@ -98,30 +108,30 @@ export function AddPlanModal({
             type="button"
             onClick={onClose}
             aria-label="Close add plan modal"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1.5"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Search & Scheme Filter */}
-        <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+        <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:px-5 sm:py-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-400 sm:top-2.5" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search plan name, scheme, or tier (e.g. Classic Saver, Beat 2, KeyCare)..."
-              autoFocus
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-8 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-8 pl-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-sm"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear plan search"
-                className="absolute top-2 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute top-2.5 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:top-2"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -162,7 +172,7 @@ export function AddPlanModal({
         </div>
 
         {/* Plan List */}
-        <div className="max-h-[55vh] divide-y divide-slate-100 overflow-y-auto px-3 py-1">
+        <div className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain px-2.5 py-1 sm:max-h-[55vh] sm:px-3">
           {filteredPlans.length === 0 ? (
             <div className="py-10 text-center text-sm text-slate-500">
               No plans match your search.
@@ -178,7 +188,7 @@ export function AddPlanModal({
                   key={plan.id}
                   type="button"
                   onClick={() => onTogglePlan(plan.id)}
-                  className={`my-1 flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                  className={`my-1 flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2.5 text-left transition sm:gap-3 sm:px-3 ${
                     isAdded
                       ? 'bg-emerald-50/80 ring-1 ring-emerald-200'
                       : 'hover:bg-slate-50'
@@ -206,7 +216,7 @@ export function AddPlanModal({
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                     <div className="text-right">
                       <div className="text-sm font-extrabold tabular-nums text-slate-900">
                         {formatRand(entry.pricing.monthlyTotal)}
@@ -222,7 +232,7 @@ export function AddPlanModal({
                     </div>
 
                     <span
-                      className={`inline-flex w-20 items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+                      className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold sm:w-20 sm:px-2.5 ${
                         isAdded
                           ? 'bg-emerald-600 text-white'
                           : 'border border-slate-200 bg-white text-slate-700'
@@ -248,7 +258,7 @@ export function AddPlanModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3">
           <span className="text-xs font-semibold text-slate-600">
             Comparing{' '}
             <strong className="text-slate-900">{comparedPlanIds.length}</strong>{' '}

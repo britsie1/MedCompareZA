@@ -104,8 +104,8 @@ export function VerdictPanel({
         </div>
 
         {/* Compact Metric Cluster + CTA */}
-        <div className="flex shrink-0 flex-row items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-white px-3.5 py-2.5 shadow-2xs sm:flex-col sm:items-end sm:gap-1.5 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
-          <div className="flex items-center gap-3">
+        <div className="flex shrink-0 flex-col gap-2.5 rounded-xl border border-emerald-200/80 bg-white p-3 shadow-2xs sm:items-end sm:gap-1.5 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
             <div className="text-left sm:text-right">
               <div className="flex flex-wrap items-baseline gap-1.5 sm:justify-end">
                 <div className="text-base font-extrabold tabular-nums text-slate-900 sm:text-lg">
@@ -121,7 +121,7 @@ export function VerdictPanel({
               </div>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-center">
+            <div className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-center">
               <div className="text-sm font-extrabold leading-tight tabular-nums text-emerald-800 sm:text-base">
                 {topEntry.score.overall}
                 <span className="text-[10px] font-semibold opacity-70">/100</span>
@@ -132,11 +132,11 @@ export function VerdictPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-emerald-100 pt-2.5 sm:gap-3 sm:border-0 sm:pt-0">
             <button
               type="button"
               onClick={() => onInspectPlan(topPlan.id)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 hover:underline"
+              className="inline-flex items-center gap-1 py-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 hover:underline sm:py-0"
             >
               <span>Full breakdown</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -146,7 +146,7 @@ export function VerdictPanel({
                 href={topPlan.brochureUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 transition hover:text-emerald-700 hover:underline"
+                className="inline-flex items-center gap-1 py-1 text-xs font-semibold text-slate-600 transition hover:text-emerald-700 hover:underline sm:py-0"
               >
                 <FileText className="h-3.5 w-3.5" />
                 <span>Brochure</span>
@@ -169,16 +169,16 @@ export function VerdictPanel({
               key={winner.category}
               type="button"
               onClick={() => onInspectPlan(winner.plan.id)}
-              className="flex flex-col justify-between bg-slate-50/90 px-3.5 py-2.5 text-left transition hover:bg-emerald-50/50"
+              className="flex min-w-0 flex-col justify-between overflow-hidden bg-slate-50/90 px-3.5 py-2.5 text-left transition hover:bg-emerald-50/50"
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[10px] font-bold tracking-wide text-slate-500 uppercase">
+                <span className="truncate text-[10px] font-bold tracking-wide text-slate-500 uppercase">
                   {shortLabel}
                 </span>
                 {WINNER_ICONS[index]}
               </div>
 
-              <div className="mt-1">
+              <div className="mt-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`inline-block h-2 w-2 shrink-0 rounded-full ${scheme.dotClass}`}

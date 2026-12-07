@@ -145,7 +145,7 @@ export function SetupBar({
                 key={persona.id}
                 type="button"
                 onClick={() => onSelectPersona(persona.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-2 text-xs font-semibold transition sm:min-h-0 sm:py-1.5 ${
                   isActive
                     ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
@@ -166,7 +166,7 @@ export function SetupBar({
           <button
             type="button"
             onClick={() => togglePanel('household')}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:min-h-0 sm:flex-none ${
               openPanel === 'household'
                 ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -180,7 +180,7 @@ export function SetupBar({
           <button
             type="button"
             onClick={() => togglePanel('weights')}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:min-h-0 sm:flex-none ${
               openPanel === 'weights' || isCustomWeights
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -244,7 +244,7 @@ export function SetupBar({
                   onClick={() => updateTotalAdults(-1)}
                   disabled={totalAdults <= 1}
                   aria-label="Decrease adults"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
@@ -256,7 +256,7 @@ export function SetupBar({
                   onClick={() => updateTotalAdults(1)}
                   disabled={totalAdults >= 5}
                   aria-label="Increase adults"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -281,7 +281,7 @@ export function SetupBar({
                   onClick={() => updateChildren(-1)}
                   disabled={household.children <= 0}
                   aria-label="Decrease children"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
@@ -293,7 +293,7 @@ export function SetupBar({
                   onClick={() => updateChildren(1)}
                   disabled={household.children >= 6}
                   aria-label="Increase children"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -319,7 +319,7 @@ export function SetupBar({
                       const val = Number(e.target.value);
                       if (Number.isFinite(val)) updateIncome(val);
                     }}
-                    className="w-24 rounded-lg border border-slate-200 bg-slate-50 py-0.5 pr-2 pl-5 text-xs font-bold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    className="w-28 rounded-lg border border-slate-200 bg-slate-50 py-1 pr-2 pl-5 text-base font-bold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none sm:w-24 sm:py-0.5 sm:text-xs"
                   />
                 </div>
               </div>
@@ -334,7 +334,7 @@ export function SetupBar({
                       key={bracket.value}
                       type="button"
                       onClick={() => updateIncome(bracket.value)}
-                      className={`rounded-md py-1 text-[11px] font-semibold transition ${
+                      className={`rounded-md py-2 text-[11px] font-semibold transition sm:py-1 ${
                         isSelected
                           ? 'bg-emerald-600 text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -365,7 +365,7 @@ export function SetupBar({
                 <button
                   type="button"
                   onClick={onResetWeights}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:py-1"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Reset to {PERSONA_SHORT_LABELS[personaId]}
@@ -374,7 +374,7 @@ export function SetupBar({
               <button
                 type="button"
                 onClick={() => setOpenPanel('none')}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:py-1"
               >
                 Done
               </button>
@@ -407,7 +407,7 @@ export function SetupBar({
                         [slider.key]: Number(e.target.value),
                       })
                     }
-                    className="h-1.5 w-full cursor-pointer accent-emerald-600"
+                    className="h-2 w-full cursor-pointer py-2 accent-emerald-600 sm:h-1.5 sm:py-0"
                   />
                   <span className="text-[11px] text-slate-500">{slider.hint}</span>
                 </label>

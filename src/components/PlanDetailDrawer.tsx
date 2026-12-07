@@ -18,6 +18,7 @@ import type {
 } from '../types/medicalAid';
 import { PLAN_TIER_CLASSES, PLAN_TIER_LABELS, SCHEMES } from '../data/schemes';
 import { formatRand, formatYoYPercent } from '../lib/pricing';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import { PlanYearBadge } from './PlanYearBadge';
 import { PlanVoteButtons } from './PlanVoteButtons';
 import { PlanCommentsSection } from './PlanCommentsSection';
@@ -46,6 +47,8 @@ export function PlanDetailDrawer({
   onTogglePlan,
 }: PlanDetailDrawerProps) {
   const commentsSectionRef = useRef<HTMLDivElement>(null);
+
+  useBodyScrollLock(Boolean(plan));
 
   useEffect(() => {
     if (!plan) return;
@@ -161,7 +164,7 @@ export function PlanDetailDrawer({
         <div className={`h-1.5 w-full shrink-0 ${scheme.accentBarClass}`} />
 
         {/* Drawer Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -188,14 +191,14 @@ export function PlanDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close plan details"
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-3.5 sm:px-5 sm:py-4">
           <p className="text-sm leading-relaxed text-slate-600">{plan.tagline}</p>
 
           {/* Community Bar */}
@@ -223,13 +226,13 @@ export function PlanDetailDrawer({
                 <div className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
                   Your Monthly Contribution
                 </div>
-                <div className="text-2xl font-extrabold tabular-nums text-slate-900">
+                <div className="text-xl font-extrabold tabular-nums text-slate-900 sm:text-2xl">
                   {formatRand(pricing.monthlyTotal)}
                   <span className="text-xs font-medium text-slate-500">/mo</span>
                 </div>
               </div>
 
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <div className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
                   Net Risk Cost (ex-MSA)
                 </div>
@@ -355,7 +358,7 @@ export function PlanDetailDrawer({
             <div className="space-y-2">
               {subScoreBars.map((bar) => (
                 <div key={bar.label} className="flex items-center gap-2.5 text-xs">
-                  <span className="w-36 shrink-0 font-medium text-slate-600">
+                  <span className="w-28 shrink-0 font-medium text-slate-600 sm:w-36">
                     {bar.label}
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
@@ -468,14 +471,14 @@ export function PlanDetailDrawer({
         </div>
 
         {/* Sticky Footer CTA */}
-        <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white px-5 py-3.5">
+        <div className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
           {plan.brochureUrl && (
             <a
               href={plan.brochureUrl}
               target="_blank"
               rel="noopener noreferrer"
               title={`Open official ${planYear} brochure (PDF)`}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 sm:px-3.5"
             >
               <FileText className="h-4 w-4 text-slate-500" />
               <span>Brochure</span>
@@ -493,13 +496,15 @@ export function PlanDetailDrawer({
           >
             {isSelected ? (
               <>
-                <Check className="h-4 w-4" />
-                <span>In Comparison (Click to Remove)</span>
+                <Check className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden">In Comparison</span>
+                <span className="hidden sm:inline">In Comparison (Click to Remove)</span>
               </>
             ) : (
               <>
-                <Plus className="h-4 w-4" />
-                <span>Add to Side-by-Side Compare</span>
+                <Plus className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden">Add to Compare</span>
+                <span className="hidden sm:inline">Add to Side-by-Side Compare</span>
               </>
             )}
           </button>

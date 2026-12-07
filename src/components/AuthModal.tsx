@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AlertCircle, AlertTriangle, Loader2, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
 function GoogleLogo() {
   return (
@@ -47,6 +48,8 @@ export function AuthModal() {
     signInWithProvider,
   } = useAuth();
 
+  useBodyScrollLock(isAuthModalOpen);
+
   useEffect(() => {
     if (!isAuthModalOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -62,19 +65,19 @@ export function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={closeAuthModal}
       role="dialog"
       aria-modal="true"
       aria-label="Sign in to MedCompare ZA"
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
@@ -91,13 +94,13 @@ export function AuthModal() {
             type="button"
             onClick={closeAuthModal}
             aria-label="Close sign-in modal"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1.5"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="space-y-4 p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5">
           {authPromptReason && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-950">
               {authPromptReason}

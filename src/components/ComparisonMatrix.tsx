@@ -49,6 +49,7 @@ import {
   type ComparisonCategory,
 } from '../lib/comparisonRows';
 import { formatRand } from '../lib/pricing';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import { AddPlanModal } from './AddPlanModal';
 import { PlanYearBadge } from './PlanYearBadge';
 import { PlanVoteButtons } from './PlanVoteButtons';
@@ -111,6 +112,18 @@ export function ComparisonMatrix({
   const [showAddModal, setShowAddModal] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<FloatingTooltipState | null>(null);
   const [mobileTooltipRowId, setMobileTooltipRowId] = useState<string | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useBodyScrollLock(showPresetsMenu && isMobileViewport);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -148,6 +161,18 @@ export function ComparisonMatrix({
     if (activeCategory === 'All') return COMPARISON_CATEGORIES;
     return COMPARISON_CATEGORIES.filter((cat) => cat === activeCategory);
   }, [activeCategory]);
+
+  const mobileVisibleRows = useMemo(
+    () =>
+      detailMode === 'essentials'
+        ? essentialEvaluatedRows
+        : evaluatedRows.filter(
+            (er) =>
+              (activeCategory === 'All' || er.row.category === activeCategory) &&
+              (!differencesOnly || er.isDifferent),
+          ),
+    [detailMode, essentialEvaluatedRows, evaluatedRows, activeCategory, differencesOnly],
+  );
 
   const hiddenDifferencesCount = useMemo(() => {
     if (!differencesOnly || comparedPlans.length < 2) return 0;
@@ -356,16 +381,16 @@ export function ComparisonMatrix({
       <div className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Left Controls: Detail Segmented Toggle + Add Plan + Presets Dropdown */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div
               role="group"
               aria-label="Detail depth"
-              className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5"
+              className="grid w-full grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-0.5 sm:inline-flex sm:w-auto"
             >
               <button
                 type="button"
                 onClick={() => setDetailMode('essentials')}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`min-h-[36px] rounded-lg px-2.5 py-1 text-xs font-semibold transition sm:min-h-0 ${
                   detailMode === 'essentials'
                     ? 'bg-white text-slate-900 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -376,7 +401,7 @@ export function ComparisonMatrix({
               <button
                 type="button"
                 onClick={() => setDetailMode('all')}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`min-h-[36px] rounded-lg px-2.5 py-1 text-xs font-semibold transition sm:min-h-0 ${
                   detailMode === 'all'
                     ? 'bg-white text-slate-900 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -389,7 +414,7 @@ export function ComparisonMatrix({
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 sm:min-h-0"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Plan</span>
@@ -400,7 +425,7 @@ export function ComparisonMatrix({
                 type="button"
                 onClick={() => setShowPresetsMenu((prev) => !prev)}
                 aria-expanded={showPresetsMenu}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:min-h-0"
               >
                 <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
                 <span>Presets</span>
@@ -412,26 +437,46 @@ export function ComparisonMatrix({
               </button>
 
               {showPresetsMenu && (
-                <div className="absolute left-0 z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                  {presets.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => {
-                        onApplyPreset(preset.planIds);
-                        setShowPresetsMenu(false);
-                      }}
-                      className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-emerald-50"
-                    >
-                      <span className="text-xs font-bold text-slate-900">
-                        {preset.label}
+                <>
+                  <div
+                    className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden"
+                    onClick={() => setShowPresetsMenu(false)}
+                    aria-hidden="true"
+                  />
+                  <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 max-h-[70dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:bottom-auto sm:left-0 sm:z-40 sm:mt-2 sm:max-h-none sm:w-72">
+                    <div className="mb-1 flex items-center justify-between border-b border-slate-100 px-3 py-2 sm:hidden">
+                      <span className="font-display text-xs font-bold text-slate-900">
+                        Comparison Presets
                       </span>
-                      <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                        {preset.description}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowPresetsMenu(false)}
+                        aria-label="Close presets"
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {presets.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          onApplyPreset(preset.planIds);
+                          setShowPresetsMenu(false);
+                        }}
+                        className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-emerald-50"
+                      >
+                        <span className="text-xs font-bold text-slate-900">
+                          {preset.label}
+                        </span>
+                        <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                          {preset.description}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -442,7 +487,7 @@ export function ComparisonMatrix({
               type="button"
               onClick={() => setDifferencesOnly((prev) => !prev)}
               aria-pressed={differencesOnly}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:min-h-0 ${
                 differencesOnly
                   ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -460,7 +505,7 @@ export function ComparisonMatrix({
               type="button"
               onClick={() => setHighlightWinners((prev) => !prev)}
               aria-pressed={highlightWinners}
-              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:min-h-0 ${
                 highlightWinners
                   ? 'border-emerald-300 bg-emerald-50/80 text-emerald-800'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -475,7 +520,8 @@ export function ComparisonMatrix({
                 type="button"
                 onClick={onClearAll}
                 title="Clear all compared plans"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                aria-label="Clear all compared plans"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:min-h-0"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Clear</span>
@@ -492,7 +538,7 @@ export function ComparisonMatrix({
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:px-2.5 sm:py-1 sm:text-[11px] ${
                   activeCategory === cat
                     ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -975,8 +1021,16 @@ export function ComparisonMatrix({
 
           {/* MOBILE COMPARISON LAYOUT (< 768px): Stacked Feature Cards with Zero Horizontal Clipping */}
           <div className="space-y-3 md:hidden">
+            <div className="flex items-center justify-between px-0.5 text-[11px] text-slate-500">
+              <span className="font-semibold text-slate-700">
+                Comparing {comparedPlans.length} plan
+                {comparedPlans.length === 1 ? '' : 's'}
+              </span>
+              {comparedPlans.length >= 2 && <span>Swipe plans →</span>}
+            </div>
+
             {/* Horizontal Scrollable Plan Summary Pills */}
-            <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto no-scrollbar pb-1">
               {comparedPlans.map((plan) => {
                 const entry = scoredMap[plan.id]!;
                 const scheme = SCHEMES[plan.schemeId];
@@ -984,7 +1038,7 @@ export function ComparisonMatrix({
                 return (
                   <div
                     key={`mobile-plan-${plan.id}`}
-                    className={`flex min-w-[185px] shrink-0 flex-col justify-between rounded-xl border p-2.5 ${
+                    className={`flex w-[220px] min-w-[220px] shrink-0 snap-start flex-col justify-between rounded-xl border p-2.5 ${
                       isTop
                         ? 'border-emerald-400 bg-emerald-50/70'
                         : 'border-slate-200 bg-white'
@@ -1016,7 +1070,7 @@ export function ComparisonMatrix({
                         type="button"
                         onClick={() => onRemovePlan(plan.id)}
                         aria-label={`Remove ${plan.name}`}
-                        className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                        className="-mt-1 -mr-1 rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1049,7 +1103,7 @@ export function ComparisonMatrix({
                           rel="noopener noreferrer"
                           title={`Open official ${planYear} brochure (PDF)`}
                           aria-label={`${plan.name} brochure PDF`}
-                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-emerald-700"
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-emerald-700"
                         >
                           <FileText className="h-3 w-3" />
                           <span>PDF</span>
@@ -1062,107 +1116,197 @@ export function ComparisonMatrix({
             </div>
 
             {/* Stacked Benefit Cards */}
-            {(detailMode === 'essentials'
-              ? essentialEvaluatedRows
-              : evaluatedRows.filter(
-                  (er) =>
-                    (activeCategory === 'All' || er.row.category === activeCategory) &&
-                    (!differencesOnly || er.isDifferent),
-                )
-            ).map(({ row, cells, winnerIds }) => {
-              const isHelpOpen = mobileTooltipRowId === row.id;
+            {mobileVisibleRows.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-2xs">
+                <p className="text-xs font-semibold text-slate-800">
+                  All visible benefits are identical across the selected plans.
+                </p>
+                {differencesOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setDifferencesOnly(false)}
+                    className="mt-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-slate-100"
+                  >
+                    Show identical benefits
+                  </button>
+                )}
+              </div>
+            ) : (
+              mobileVisibleRows.map(({ row, cells, winnerIds }) => {
+                const isHelpOpen = mobileTooltipRowId === row.id;
 
-              return (
-                <div
-                  key={`mob-card-${row.id}`}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs"
-                >
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
-                    <div>
-                      <div className="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
-                        {row.category}
+                return (
+                  <div
+                    key={`mob-card-${row.id}`}
+                    className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs"
+                  >
+                    <div className="flex items-start justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+                      <div>
+                        <div className="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
+                          {row.category}
+                        </div>
+                        <div className="text-xs font-bold text-slate-900">
+                          {row.label}
+                        </div>
                       </div>
-                      <div className="text-xs font-bold text-slate-900">
-                        {row.label}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMobileTooltipRowId(isHelpOpen ? null : row.id)
+                        }
+                        aria-label={`Explain ${row.label}`}
+                        className={`shrink-0 rounded-full p-1.5 ${
+                          isHelpOpen
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'text-slate-400 hover:bg-slate-200'
+                        }`}
+                      >
+                        <HelpCircle className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {isHelpOpen && (
+                      <div className="border-b border-emerald-100 bg-emerald-50/70 px-3.5 py-2 text-[11px] leading-relaxed text-emerald-950">
+                        {row.tooltip}
                       </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMobileTooltipRowId(isHelpOpen ? null : row.id)
-                      }
-                      aria-label={`Explain ${row.label}`}
-                      className={`shrink-0 rounded-full p-1 ${
-                        isHelpOpen
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'text-slate-400 hover:bg-slate-200'
-                      }`}
-                    >
-                      <HelpCircle className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                    )}
 
-                  {isHelpOpen && (
-                    <div className="border-b border-emerald-100 bg-emerald-50/70 px-3.5 py-2 text-[11px] leading-relaxed text-emerald-950">
-                      {row.tooltip}
-                    </div>
-                  )}
+                    <div className="divide-y divide-slate-100">
+                      {comparedPlans.map((plan) => {
+                        const cell = cells[plan.id]!;
+                        const scheme = SCHEMES[plan.schemeId];
+                        const isWinner =
+                          highlightWinners && winnerIds.includes(plan.id);
 
-                  <div className="divide-y divide-slate-100">
-                    {comparedPlans.map((plan) => {
-                      const cell = cells[plan.id]!;
-                      const scheme = SCHEMES[plan.schemeId];
-                      const isWinner =
-                        highlightWinners && winnerIds.includes(plan.id);
-
-                      return (
-                        <div
-                          key={`mob-${row.id}-${plan.id}`}
-                          className={`px-3.5 py-2.5 text-xs ${
-                            isWinner ? 'bg-emerald-50/50' : 'bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => onInspectPlan(plan.id)}
-                              className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700"
-                            >
-                              <span
-                                className={`h-2 w-2 rounded-full ${scheme.dotClass}`}
-                              />
-                              <span>
-                                {scheme.shortName} {plan.name}
-                              </span>
-                            </button>
-                            {isWinner && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700">
-                                <Check className="h-3 w-3" />
-                                Best
-                              </span>
+                        return (
+                          <div
+                            key={`mob-${row.id}-${plan.id}`}
+                            className={`px-3.5 py-2.5 text-xs ${
+                              isWinner ? 'bg-emerald-50/50' : 'bg-white'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => onInspectPlan(plan.id)}
+                                className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700"
+                              >
+                                <span
+                                  className={`h-2 w-2 rounded-full ${scheme.dotClass}`}
+                                />
+                                <span>
+                                  {scheme.shortName} {plan.name}
+                                </span>
+                              </button>
+                              {isWinner && (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700">
+                                  <Check className="h-3 w-3" />
+                                  Best
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 font-semibold text-slate-900">
+                              {cell.primary}
+                            </div>
+                            {cell.secondary && (
+                              <div className="mt-0.5 text-[11px] text-slate-500">
+                                {cell.secondary}
+                              </div>
+                            )}
+                            {cell.cautionBadge && (
+                              <div className="mt-1 inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                                <AlertTriangle className="h-3 w-3 text-amber-600" />
+                                {cell.cautionBadge}
+                              </div>
                             )}
                           </div>
-                          <div className="mt-1 font-semibold text-slate-900">
-                            {cell.primary}
-                          </div>
-                          {cell.secondary && (
-                            <div className="mt-0.5 text-[11px] text-slate-500">
-                              {cell.secondary}
-                            </div>
-                          )}
-                          {cell.cautionBadge && (
-                            <div className="mt-1 inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-                              <AlertTriangle className="h-3 w-3 text-amber-600" />
-                              {cell.cautionBadge}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
+                );
+              })
+            )}
+
+            {/* Mobile Key Takeaways Card */}
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+              <div className="border-b border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+                <div className="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
+                  Summary
                 </div>
-              );
-            })}
+                <div className="text-xs font-bold text-slate-900">
+                  Key Takeaways
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-100">
+                {comparedPlans.map((plan) => {
+                  const scheme = SCHEMES[plan.schemeId];
+                  return (
+                    <div
+                      key={`mob-summary-${plan.id}`}
+                      className="space-y-2 px-3.5 py-3 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onInspectPlan(plan.id)}
+                        className="flex items-center gap-1.5 text-xs font-bold text-slate-900"
+                      >
+                        <span
+                          className={`h-2 w-2 rounded-full ${scheme.dotClass}`}
+                        />
+                        <span>
+                          {scheme.shortName} {plan.name}
+                        </span>
+                      </button>
+
+                      <div className="space-y-1">
+                        {plan.highlights.slice(0, 2).map((h) => (
+                          <div
+                            key={h}
+                            className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-700"
+                          >
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                            <span>{h}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {plan.watchOuts[0] && (
+                        <div className="flex items-start gap-1.5 rounded-lg border border-amber-200/70 bg-amber-50/70 px-2 py-1.5 text-[11px] leading-snug text-amber-950">
+                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                          <span>{plan.watchOuts[0]}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => onInspectPlan(plan.id)}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
+                        >
+                          <span>Full details</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                        {plan.brochureUrl && (
+                          <a
+                            href={plan.brochureUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`Open official ${planYear} brochure (PDF)`}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 transition hover:text-emerald-700 hover:underline"
+                          >
+                            <FileText className="h-3 w-3" />
+                            <span>Brochure</span>
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
             {detailMode === 'essentials' && (
               <button

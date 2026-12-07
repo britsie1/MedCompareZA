@@ -28,6 +28,7 @@ import {
 } from '../data/schemes';
 import { formatRand } from '../lib/pricing';
 import { computeNetScore } from '../lib/socialLogic';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import { useSocial } from '../context/SocialContext';
 import { PlanYearBadge } from './PlanYearBadge';
 import { PlanVoteButtons } from './PlanVoteButtons';
@@ -88,9 +89,21 @@ export function PlanCatalog({
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [showPresetsMenu, setShowPresetsMenu] = useState(false);
   const [mobileDockExpanded, setMobileDockExpanded] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   const presetsMenuRef = useRef<HTMLDivElement>(null);
   const mobileDockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useBodyScrollLock(showPresetsMenu && isMobileViewport);
 
   useEffect(() => {
     if (!showPresetsMenu) return;
@@ -367,26 +380,26 @@ export function PlanCatalog({
     selectedPlanObjects.length - desktopVisibleDockPlans.length;
 
   return (
-    <section className="space-y-4 pb-20">
+    <section className="space-y-4 pb-24 sm:pb-20">
       {/* Streamlined Search & Filter Panel */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
         {/* Row 1: Search, Sort, More Filters, Presets Dropdown */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[210px] flex-1">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+          <div className="relative w-full sm:w-auto sm:min-w-[210px] sm:flex-1">
+            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-400 sm:top-2.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search plans, schemes, or features (e.g. Classic Saver, 200%, KeyCare)..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-8 pl-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-sm"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-8 pl-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-sm"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute top-2 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                className="absolute top-2.5 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 sm:top-2"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -398,7 +411,7 @@ export function PlanCatalog({
             aria-label="Sort plans by"
             value={effectiveSortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
+            className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none sm:min-h-0 sm:w-auto sm:text-xs"
           >
             <option value="best_match">Sort: Best Match</option>
             <option value="lowest_cost">Sort: Lowest Cost</option>
@@ -414,7 +427,7 @@ export function PlanCatalog({
           <button
             type="button"
             onClick={() => setShowMoreFilters((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition sm:min-h-0 sm:flex-none ${
               showMoreFilters || advancedFilterCount > 0
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -429,12 +442,12 @@ export function PlanCatalog({
             )}
           </button>
 
-          <div className="relative" ref={presetsMenuRef}>
+          <div className="relative flex-1 sm:flex-none" ref={presetsMenuRef}>
             <button
               type="button"
               onClick={() => setShowPresetsMenu((prev) => !prev)}
               aria-expanded={showPresetsMenu}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:min-h-0 sm:w-auto"
             >
               <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
               <span>Presets</span>
@@ -446,26 +459,46 @@ export function PlanCatalog({
             </button>
 
             {showPresetsMenu && (
-              <div className="absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                {presets.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      onApplyPreset(preset.planIds);
-                      setShowPresetsMenu(false);
-                    }}
-                    className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-emerald-50"
-                  >
-                    <span className="text-xs font-bold text-slate-900">
-                      {preset.label}
+              <>
+                <div
+                  className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden"
+                  onClick={() => setShowPresetsMenu(false)}
+                  aria-hidden="true"
+                />
+                <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 max-h-[70dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:bottom-auto sm:z-40 sm:mt-2 sm:max-h-none sm:w-72">
+                  <div className="mb-1 flex items-center justify-between border-b border-slate-100 px-3 py-2 sm:hidden">
+                    <span className="font-display text-xs font-bold text-slate-900">
+                      Comparison Presets
                     </span>
-                    <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                      {preset.description}
-                    </span>
-                  </button>
-                ))}
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPresetsMenu(false)}
+                      aria-label="Close presets"
+                      className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  {presets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        onApplyPreset(preset.planIds);
+                        setShowPresetsMenu(false);
+                      }}
+                      className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-emerald-50"
+                    >
+                      <span className="text-xs font-bold text-slate-900">
+                        {preset.label}
+                      </span>
+                      <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                        {preset.description}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -478,7 +511,7 @@ export function PlanCatalog({
                 key={tier.id}
                 type="button"
                 onClick={() => setSelectedTier(tier.id)}
-                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`min-h-[34px] shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:min-h-0 sm:px-2.5 sm:py-1 ${
                   selectedTier === tier.id
                     ? 'bg-emerald-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -490,7 +523,7 @@ export function PlanCatalog({
           </div>
 
           <div className="flex shrink-0 items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="shrink-0 text-xs font-semibold text-slate-600">
               Max Budget:
             </span>
             <input
@@ -501,9 +534,9 @@ export function PlanCatalog({
               aria-label="Maximum monthly household budget"
               value={effectiveMaxBudget}
               onChange={(e) => setMaxBudget(Number(e.target.value))}
-              className="w-28 cursor-pointer accent-emerald-600 sm:w-36"
+              className="min-w-0 flex-1 cursor-pointer accent-emerald-600 sm:w-36 sm:flex-none"
             />
-            <span className="w-16 text-right text-xs font-extrabold tabular-nums text-emerald-700">
+            <span className="w-16 shrink-0 text-right text-xs font-extrabold tabular-nums text-emerald-700">
               {effectiveMaxBudget >= maxHouseholdBudgetCeiling
                 ? 'Any'
                 : `≤ ${formatRand(effectiveMaxBudget)}`}
@@ -717,8 +750,8 @@ export function PlanCatalog({
                   </div>
 
                   {/* Zone 3: Clean Price Strip */}
-                  <div className="mt-2.5 flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2">
-                    <div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2">
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline gap-1.5">
                         <div className="text-lg font-extrabold leading-tight tabular-nums text-slate-900">
                           {formatRand(entry.pricing.monthlyTotal)}
@@ -739,7 +772,7 @@ export function PlanCatalog({
                       ) : null}
                     </div>
 
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <div className="text-xs font-bold tabular-nums text-slate-800">
                         {entry.pricing.annualMsa > 0
                           ? `${formatRand(entry.pricing.annualMsa)}/yr MSA`
@@ -818,7 +851,7 @@ export function PlanCatalog({
                   <button
                     type="button"
                     onClick={() => onInspectPlan(plan.id)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3 sm:py-1.5"
                   >
                     Details
                   </button>
@@ -829,7 +862,7 @@ export function PlanCatalog({
                       rel="noopener noreferrer"
                       title={`Open official ${planYear} brochure (PDF)`}
                       aria-label={`${plan.name} official ${planYear} brochure PDF`}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:py-1.5"
                     >
                       <FileText className="h-3.5 w-3.5 text-slate-500" />
                       <span>Brochure</span>
@@ -838,7 +871,7 @@ export function PlanCatalog({
                   <button
                     type="button"
                     onClick={() => onTogglePlan(plan.id)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition sm:px-3 sm:py-1.5 ${
                       isSelected
                         ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                         : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-800'
@@ -867,7 +900,7 @@ export function PlanCatalog({
       {selectedPlanIds.length > 0 && (
         <div
           ref={mobileDockRef}
-          className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-4xl rounded-2xl border border-slate-700/80 bg-slate-900/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md"
+          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-4xl rounded-2xl border border-slate-700/80 bg-slate-900/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md"
         >
           {/* Mobile Expanded Selected Plans Popover */}
           {mobileDockExpanded && (
@@ -891,7 +924,7 @@ export function PlanCatalog({
                       type="button"
                       onClick={() => onTogglePlan(plan.id)}
                       aria-label={`Remove ${plan.name}`}
-                      className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-700 hover:text-white"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -940,7 +973,7 @@ export function PlanCatalog({
             <button
               type="button"
               onClick={() => setMobileDockExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-xs font-bold text-slate-100 sm:hidden"
+              className="inline-flex items-center gap-1 py-1.5 text-xs font-bold text-slate-100 sm:hidden"
             >
               <span>
                 {selectedPlanIds.length} plan

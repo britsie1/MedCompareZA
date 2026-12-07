@@ -21,7 +21,7 @@ export function DisclaimerFooter({ planYear }: DisclaimerFooterProps) {
             {' '}Income-banded plans require verified proof of monthly household income.
           </p>
         </div>
-        <p className="shrink-0 text-slate-400">
+        <p className="text-slate-400 sm:max-w-xs sm:text-right lg:max-w-sm">
           Informational comparison only (not FAIS financial advice). Confirm final benefit schedules with an accredited broker or scheme brochure.
         </p>
       </div>

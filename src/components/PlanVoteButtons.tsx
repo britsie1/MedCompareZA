@@ -21,7 +21,9 @@ export function PlanVoteButtons({
   const currentVote = userVotes[planId] ?? null;
 
   const isSmall = size === 'sm';
-  const btnPadding = isSmall ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs';
+  const btnPadding = isSmall
+    ? 'px-2 py-1.5 sm:py-1 text-[11px]'
+    : 'px-3 py-1.5 text-xs';
   const iconClass = isSmall ? 'h-3 w-3' : 'h-3.5 w-3.5';
   const labelPrefix = planName ? `${planName}: ` : '';
 
