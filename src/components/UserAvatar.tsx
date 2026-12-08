@@ -28,7 +28,7 @@ export function UserAvatar({
         alt={name}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className={`${sizeClass} shrink-0 rounded-full border border-slate-200 object-cover bg-slate-100`}
+        className={`${sizeClass} shrink-0 rounded-full border border-slate-200 object-cover bg-slate-100 dark:border-slate-700 dark:bg-slate-800`}
       />
     );
   }
@@ -36,7 +36,7 @@ export function UserAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-100 font-bold text-emerald-800`}
+      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-100 font-bold text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/70 dark:text-emerald-300`}
     >
       {getInitials(name)}
     </span>

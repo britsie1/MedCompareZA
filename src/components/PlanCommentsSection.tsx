@@ -185,21 +185,21 @@ export function PlanCommentsSection({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-emerald-600" />
-          <h3 className="font-display text-sm font-extrabold text-slate-900">
+          <MessageSquare className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-50">
             Community Feedback ({comments.length > 0 ? comments.length : stats.commentsCount})
           </h3>
         </div>
       </div>
 
       {/* Community Rating Card */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold text-slate-900">
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-50">
               Member Sentiment
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
               {totalVotes > 0
                 ? `${approvalPercent}% positive across ${totalVotes} vote${totalVotes === 1 ? '' : 's'}`
                 : 'No votes yet — be the first to rate this plan'}
@@ -210,7 +210,7 @@ export function PlanCommentsSection({
         </div>
 
         {totalVotes > 0 && approvalPercent !== null && (
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-rose-200">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-rose-200 dark:bg-rose-900/70">
             <div
               className="h-full rounded-full bg-emerald-500 transition-all"
               style={{ width: `${approvalPercent}%` }}
@@ -219,7 +219,7 @@ export function PlanCommentsSection({
         )}
 
         {voteError && (
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-rose-700">
+          <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-rose-700 dark:text-rose-400">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             <span>{voteError}</span>
           </div>
@@ -228,26 +228,26 @@ export function PlanCommentsSection({
 
       {/* Composer */}
       {!isConfigured ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-200">
           <p className="font-bold">Community database not connected</p>
-          <p className="mt-1 leading-relaxed text-amber-900">
-            Configure <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">VITE_SUPABASE_URL</code> and{' '}
-            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">VITE_SUPABASE_ANON_KEY</code> in{' '}
-            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">.env.local</code> to enable likes, dislikes, and comments.
+          <p className="mt-1 leading-relaxed text-amber-900 dark:text-amber-200/90">
+            Configure <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">VITE_SUPABASE_URL</code> and{' '}
+            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">VITE_SUPABASE_ANON_KEY</code> in{' '}
+            <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">.env.local</code> to enable likes, dislikes, and comments.
           </p>
         </div>
       ) : user ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-800/40">
           <div className="mb-2 flex items-center gap-2">
             <UserAvatar
               name={profile?.displayName ?? 'You'}
               avatarUrl={profile?.avatarUrl ?? null}
               size="xs"
             />
-            <span className="text-xs font-bold text-slate-800">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
               {profile?.displayName ?? 'Community Member'}
             </span>
-            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               {planYear}
             </span>
           </div>
@@ -267,25 +267,25 @@ export function PlanCommentsSection({
               }
             }}
             placeholder={`Share your experience with ${plan.schemeName} ${plan.name} (claims, hospital network, day-to-day cover)...`}
-            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-xs"
+            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
           />
 
           {submitError && (
-            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-rose-700">
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-rose-700 dark:text-rose-400">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />
               <span>{submitError}</span>
             </div>
           )}
 
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] tabular-nums text-slate-400">
+            <span className="text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
               {draft.trim().length}/{MAX_COMMENT_LENGTH}
             </span>
             <button
               type="button"
               disabled={submitting || draft.trim().length === 0}
               onClick={() => void handleSubmitComment()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-emerald-500"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -297,12 +297,12 @@ export function PlanCommentsSection({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
           <div>
-            <div className="text-xs font-bold text-slate-900">
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-50">
               Have experience with {plan.name}?
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
               Sign in with Google or Facebook to share a comment or review.
             </div>
           </div>
@@ -314,7 +314,7 @@ export function PlanCommentsSection({
                 plan.id,
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
             <LogIn className="h-3.5 w-3.5" />
             <span>Sign in to comment</span>
@@ -326,23 +326,23 @@ export function PlanCommentsSection({
       {isConfigured && (
         <div className="space-y-2.5">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-6 text-xs text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-6 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              <Loader2 className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
               <span>Loading comments...</span>
             </div>
           ) : loadError ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-900">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200">
               <span>{loadError}</span>
               <button
                 type="button"
                 onClick={() => void loadComments()}
-                className="rounded-lg bg-rose-900 px-2.5 py-1 font-semibold text-white hover:bg-rose-800"
+                className="rounded-lg bg-rose-900 px-2.5 py-1 font-semibold text-white hover:bg-rose-800 dark:bg-rose-600 dark:hover:bg-rose-500"
               >
                 Retry
               </button>
             </div>
           ) : comments.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/30 dark:text-slate-400">
               No comments yet for {plan.schemeName} {plan.name}. Share how claims, network hospitals, or day-to-day benefits worked for you.
             </div>
           ) : (
@@ -359,7 +359,7 @@ export function PlanCommentsSection({
               return (
                 <div
                   key={comment.id}
-                  className="rounded-xl border border-slate-200 bg-white p-3.5"
+                  className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-800/40"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
@@ -370,16 +370,16 @@ export function PlanCommentsSection({
                       />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate text-xs font-bold text-slate-900">
+                          <span className="truncate text-xs font-bold text-slate-900 dark:text-slate-50">
                             {comment.authorName}
                           </span>
                           {comment.planYear && (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.2 text-[10px] font-semibold text-slate-500">
+                            <span className="rounded bg-slate-100 px-1.5 py-0.2 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                               {comment.planYear}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-slate-400 dark:text-slate-500">
                           {formatRelativeTime(comment.createdAt)}
                           {wasEdited ? ' · edited' : ''}
                         </div>
@@ -392,7 +392,7 @@ export function PlanCommentsSection({
                           type="button"
                           onClick={() => handleStartEdit(comment)}
                           aria-label="Edit comment"
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 sm:p-1"
+                          className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 sm:p-1 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -409,7 +409,7 @@ export function PlanCommentsSection({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200"
+                              className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
                             >
                               Cancel
                             </button>
@@ -419,7 +419,7 @@ export function PlanCommentsSection({
                             type="button"
                             onClick={() => setConfirmDeleteId(comment.id)}
                             aria-label="Delete comment"
-                            className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 sm:p-1"
+                            className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 sm:p-1 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -438,10 +438,10 @@ export function PlanCommentsSection({
                           setEditDraft(e.target.value);
                           if (editError) setEditError(null);
                         }}
-                        className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-relaxed text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-xs"
+                        className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-relaxed text-slate-900 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:bg-slate-900"
                       />
                       {editError && (
-                        <div className="text-[11px] font-medium text-rose-700">
+                        <div className="text-[11px] font-medium text-rose-700 dark:text-rose-400">
                           {editError}
                         </div>
                       )}
@@ -452,7 +452,7 @@ export function PlanCommentsSection({
                             setEditingId(null);
                             setEditError(null);
                           }}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
                           Cancel
                         </button>
@@ -460,14 +460,14 @@ export function PlanCommentsSection({
                           type="button"
                           disabled={savingEdit}
                           onClick={() => void handleSaveEdit(comment.id)}
-                          className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                          className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50 dark:hover:bg-emerald-500"
                         >
                           {savingEdit ? 'Saving...' : 'Save'}
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                    <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                       {comment.body}
                     </p>
                   )}

@@ -9,16 +9,11 @@ import {
   LayoutGrid,
   LogIn,
   LogOut,
-  Minus,
-  Plus,
+  Moon,
   Share2,
-  Users,
+  Sun,
 } from 'lucide-react';
-import {
-  AVAILABLE_YEARS,
-  type HouseholdConfig,
-  type PlanYear,
-} from '../types/medicalAid';
+import { AVAILABLE_YEARS, type PlanYear } from '../types/medicalAid';
 import type { ActiveView } from '../lib/urlState';
 import { useAuth } from '../context/AuthContext';
 import { UserAvatar } from './UserAvatar';
@@ -30,25 +25,9 @@ interface HeaderBarProps {
   onChangePlanYear: (year: PlanYear) => void;
   selectedCount: number;
   totalPlansCount: number;
-  household: HouseholdConfig;
-  onChangeHousehold: (next: HouseholdConfig) => void;
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
   onOpenGlossary: () => void;
-}
-
-const INCOME_QUICK_BRACKETS = [
-  { label: 'R8k', value: 8000 },
-  { label: 'R12k', value: 12000 },
-  { label: 'R18k', value: 18000 },
-  { label: 'R25k', value: 25000 },
-  { label: 'R40k+', value: 40000 },
-];
-
-function formatCompactIncome(income: number): string {
-  if (income >= 1000) {
-    const k = Math.round(income / 100) / 10;
-    return `R${Number.isInteger(k) ? k : k.toFixed(1)}k`;
-  }
-  return `R${income}`;
 }
 
 export function HeaderBar({
@@ -58,37 +37,15 @@ export function HeaderBar({
   onChangePlanYear,
   selectedCount,
   totalPlansCount,
-  household,
-  onChangeHousehold,
+  darkMode,
+  onToggleDarkMode,
   onOpenGlossary,
 }: HeaderBarProps) {
   const [copied, setCopied] = useState(false);
-  const [householdOpen, setHouseholdOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const popoverRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const { user, profile, loading: authLoading, openAuthModal, signOut } = useAuth();
-
-  useEffect(() => {
-    if (!householdOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setHouseholdOpen(false);
-    };
-    const handleClickOutside = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        setHouseholdOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [householdOpen]);
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -129,45 +86,22 @@ export function HeaderBar({
     }
   };
 
-  const totalAdults = 1 + household.adults;
-
-  const updateTotalAdults = (delta: number) => {
-    const nextTotal = Math.max(1, Math.min(5, totalAdults + delta));
-    onChangeHousehold({ ...household, adults: nextTotal - 1 });
-  };
-
-  const updateChildren = (delta: number) => {
-    const next = Math.max(0, Math.min(6, household.children + delta));
-    onChangeHousehold({ ...household, children: next });
-  };
-
-  const updateIncome = (val: number) => {
-    const next = Math.max(0, Math.min(500000, Math.round(val)));
-    onChangeHousehold({ ...household, monthlyIncome: next });
-  };
-
-  const desktopHouseholdLabel = `${totalAdults} ${totalAdults === 1 ? 'Adult' : 'Adults'}${
-    household.children > 0
-      ? `, ${household.children} ${household.children === 1 ? 'Kid' : 'Kids'}`
-      : ''
-  } · ${formatCompactIncome(household.monthlyIncome)}`;
-
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md md:h-14">
-      <div className="mx-auto flex h-12 max-w-[1440px] flex-nowrap items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-6 md:h-14">
-        {/* Left: Compact Brand */}
-        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs sm:h-8 sm:w-8">
-            <HeartHandshake className="h-4 w-4" />
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md lg:h-16 dark:border-slate-800 dark:bg-slate-900/95">
+      <div className="mx-auto flex h-14 max-w-[1440px] flex-nowrap items-center justify-between gap-1 px-2 sm:gap-2 sm:px-6 lg:h-16">
+        {/* Left: Brand + Benefit Year */}
+        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs min-[440px]:flex sm:h-9 sm:w-9 sm:rounded-xl">
+            <HeartHandshake className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
-          <div className="flex items-center gap-1.5">
-            <h1 className="whitespace-nowrap font-display text-[13px] font-extrabold tracking-tight text-slate-900 sm:text-base">
-              MedCompare<span className="hidden text-emerald-600 min-[400px]:inline"> ZA</span>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <h1 className="whitespace-nowrap font-display text-[13px] font-extrabold tracking-tight text-slate-900 min-[400px]:text-sm sm:text-base dark:text-slate-50">
+              MedCompare<span className="hidden text-emerald-600 sm:inline dark:text-emerald-400"> ZA</span>
             </h1>
             <div
               role="group"
               aria-label="Benefit year"
-              className="inline-flex shrink-0 rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+              className="inline-flex shrink-0 rounded-lg border border-slate-200 bg-slate-100 p-0.5 sm:rounded-xl dark:border-slate-700 dark:bg-slate-800"
             >
               {AVAILABLE_YEARS.map((yr) => {
                 const isActive = planYear === yr;
@@ -177,10 +111,10 @@ export function HeaderBar({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => onChangePlanYear(yr)}
-                    className={`rounded-md px-1.5 py-1 text-[10px] font-bold tabular-nums transition sm:px-2 sm:text-[11px] md:py-0.5 ${
+                    className={`rounded-md px-1.5 py-1 text-[11px] font-bold tabular-nums transition sm:rounded-lg sm:px-2.5 sm:text-xs ${
                       isActive
                         ? 'bg-emerald-600 text-white shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
                     }`}
                   >
                     {yr}
@@ -194,24 +128,25 @@ export function HeaderBar({
         {/* Center: Desktop 3-Tab View Switcher */}
         <nav
           aria-label="Primary view"
-          className="hidden shrink-0 rounded-xl border border-slate-200 bg-slate-100 p-1 md:inline-flex"
+          className="hidden shrink-0 rounded-xl border border-slate-200 bg-slate-100 p-1 lg:inline-flex dark:border-slate-700 dark:bg-slate-800"
         >
           <button
             type="button"
             onClick={() => onChangeView('compare')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all lg:px-3 ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-all xl:px-3 ${
               activeView === 'compare'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
             }`}
           >
-            <Columns3 className="h-3.5 w-3.5 text-emerald-600" />
+            <Columns3 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>Compare</span>
+            <span className="hidden 2xl:inline">Plans</span>
             <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
+              className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
                 activeView === 'compare'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                  : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
               }`}
             >
               {selectedCount}
@@ -221,212 +156,61 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onChangeView('simulate')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all lg:px-3 ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-all xl:px-3 ${
               activeView === 'simulate'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
             }`}
           >
-            <Calculator className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Simulate</span>
+            <Calculator className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span>Yearly Cost</span>
           </button>
 
           <button
             type="button"
             onClick={() => onChangeView('browse')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all lg:px-3 ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-all xl:px-3 ${
               activeView === 'browse'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
             }`}
           >
-            <LayoutGrid className="h-3.5 w-3.5 text-slate-500" />
-            <span className="lg:hidden">Explore</span>
-            <span className="hidden lg:inline">Explore {totalPlansCount} Plans</span>
+            <LayoutGrid className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-400" />
+            <span>Browse All</span>
+            <span className="hidden 2xl:inline">{totalPlansCount}</span>
           </button>
         </nav>
 
-        {/* Right: Household Pill Popover, Guide, Share, Account */}
+        {/* Right: Dark Mode Toggle, Help & Terms, Share, Account */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <div className="relative hidden sm:block" ref={popoverRef}>
-            <button
-              type="button"
-              onClick={() => setHouseholdOpen((prev) => !prev)}
-              aria-expanded={householdOpen}
-              aria-label="Edit household size and monthly income"
-              title={desktopHouseholdLabel}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
-                householdOpen
-                  ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
-              }`}
-            >
-              <Users className="h-3.5 w-3.5 text-emerald-600" />
-              <span className="hidden tabular-nums xl:inline">{desktopHouseholdLabel}</span>
-              <ChevronDown
-                className={`hidden h-3.5 w-3.5 text-slate-400 transition-transform xl:block ${
-                  householdOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-
-            {householdOpen && (
-              <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-display text-sm font-bold text-slate-900">
-                    Household &amp; Income
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setHouseholdOpen(false)}
-                    className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200"
-                  >
-                    Done
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {/* Adults Stepper */}
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-                    <div>
-                      <div className="text-xs font-bold text-slate-800">Adults</div>
-                      <div className="text-[11px] text-slate-500">
-                        {totalAdults === 1
-                          ? 'Main member only'
-                          : `Main member + ${household.adults} adult dependant${
-                              household.adults > 1 ? 's' : ''
-                            }`}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => updateTotalAdults(-1)}
-                        disabled={totalAdults <= 1}
-                        aria-label="Decrease adults"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="w-5 text-center text-xs font-extrabold tabular-nums text-slate-900">
-                        {totalAdults}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateTotalAdults(1)}
-                        disabled={totalAdults >= 5}
-                        aria-label="Increase adults"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Children Stepper */}
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-                    <div>
-                      <div className="text-xs font-bold text-slate-800">Children</div>
-                      <div className="text-[11px] text-slate-500">
-                        {household.children === 0
-                          ? 'No child dependants'
-                          : `${household.children} child dependant${
-                              household.children > 1 ? 's' : ''
-                            }`}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => updateChildren(-1)}
-                        disabled={household.children <= 0}
-                        aria-label="Decrease child dependants"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="w-5 text-center text-xs font-extrabold tabular-nums text-slate-900">
-                        {household.children}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateChildren(1)}
-                        disabled={household.children >= 6}
-                        aria-label="Increase child dependants"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:h-7 sm:w-7"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Monthly Household Income */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800">
-                        Gross Monthly Income
-                      </span>
-                      <div className="relative flex items-center">
-                        <span className="pointer-events-none absolute left-2 text-xs font-semibold text-slate-500">
-                          R
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={500000}
-                          step={500}
-                          aria-label="Gross monthly household income in Rands"
-                          value={household.monthlyIncome}
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            if (Number.isFinite(val)) updateIncome(val);
-                          }}
-                          className="w-28 rounded-lg border border-slate-200 bg-white py-1 pr-2 pl-5 text-base font-bold tabular-nums text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:w-24 sm:text-xs"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-5 gap-1">
-                      {INCOME_QUICK_BRACKETS.map((bracket) => {
-                        const isSelected =
-                          bracket.value === 40000
-                            ? household.monthlyIncome >= 35000
-                            : Math.abs(household.monthlyIncome - bracket.value) < 1500;
-                        return (
-                          <button
-                            key={bracket.value}
-                            type="button"
-                            onClick={() => updateIncome(bracket.value)}
-                            className={`rounded-lg py-1.5 text-[11px] font-semibold transition sm:py-1 ${
-                              isSelected
-                                ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900'
-                            }`}
-                          >
-                            {bracket.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <p className="mt-2 text-[11px] leading-snug text-slate-500">
-                      Used only for income-banded plans (KeyCare, BonCap, Ingwe, Rhythm 1 &amp; 2, MedMove!, myFED).
-                    </p>
-                  </div>
-                </div>
-              </div>
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            aria-pressed={darkMode}
+            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 sm:h-auto sm:min-h-[40px] sm:w-auto sm:min-w-[40px] sm:px-2.5 sm:py-1.5 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
+          >
+            {darkMode ? (
+              <Sun className="h-4 w-4 shrink-0 text-amber-400" />
+            ) : (
+              <Moon className="h-4 w-4 shrink-0 text-slate-600" />
             )}
-          </div>
+            <span className="hidden 2xl:inline">
+              {darkMode ? 'Light' : 'Dark'}
+            </span>
+          </button>
 
           <button
             type="button"
             onClick={onOpenGlossary}
-            title="Plain-English Medical Aid Jargon Guide"
-            aria-label="Open medical aid jargon guide"
-            className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:min-h-[36px] sm:min-w-[36px] lg:px-2.5"
+            title="Plain-English Medical Aid Help & Terms"
+            aria-label="Open Help and Terms guide"
+            className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 sm:h-auto sm:min-h-[40px] sm:w-auto sm:min-w-[40px] sm:px-2.5 sm:py-1.5 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
           >
-            <BookOpen className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden lg:inline">Guide</span>
+            <BookOpen className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+            <span className="hidden sm:inline xl:hidden">Help</span>
+            <span className="hidden xl:inline">Help &amp; Terms</span>
           </button>
 
           <button
@@ -434,16 +218,16 @@ export function HeaderBar({
             onClick={handleShare}
             title="Copy shareable comparison link"
             aria-label="Copy shareable comparison link"
-            className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:min-h-[36px] sm:min-w-[36px] xl:px-2.5"
+            className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 sm:h-auto sm:min-h-[40px] sm:w-auto sm:min-w-[40px] sm:px-2.5 sm:py-1.5 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="hidden text-emerald-700 xl:inline">Copied</span>
+                <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span className="hidden text-emerald-700 xl:inline dark:text-emerald-300">Link Copied!</span>
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5 text-slate-500" />
+                <Share2 className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-400" />
                 <span className="hidden xl:inline">Share</span>
               </>
             )}
@@ -457,7 +241,7 @@ export function HeaderBar({
                   onClick={() => setUserMenuOpen((prev) => !prev)}
                   aria-expanded={userMenuOpen}
                   aria-label="Account menu"
-                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:min-h-[36px] sm:pr-2"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 sm:h-auto sm:min-h-[40px] sm:px-2 sm:py-1 sm:pr-2.5 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
                 >
                   <UserAvatar
                     name={profile.displayName}
@@ -468,19 +252,19 @@ export function HeaderBar({
                     {profile.displayName.split(' ')[0]}
                   </span>
                   <ChevronDown
-                    className={`hidden h-3 w-3 text-slate-400 transition-transform sm:block ${
+                    className={`hidden h-3.5 w-3.5 text-slate-500 transition-transform sm:block dark:text-slate-400 ${
                       userMenuOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                    <div className="border-b border-slate-100 px-2.5 py-2">
-                      <div className="truncate text-xs font-bold text-slate-900">
+                  <div className="absolute right-0 z-50 mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                    <div className="border-b border-slate-100 px-3 py-2.5 dark:border-slate-800">
+                      <div className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
                         {profile.displayName}
                       </div>
-                      <div className="text-[11px] capitalize text-slate-500">
+                      <div className="text-xs capitalize text-slate-600 dark:text-slate-400">
                         {profile.provider
                           ? `Signed in with ${profile.provider}`
                           : 'Signed in'}
@@ -492,9 +276,9 @@ export function HeaderBar({
                         setUserMenuOpen(false);
                         void signOut();
                       }}
-                      className="mt-1 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+                      className="mt-1 flex min-h-[40px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-700 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
                     >
-                      <LogOut className="h-3.5 w-3.5" />
+                      <LogOut className="h-4 w-4" />
                       <span>Sign out</span>
                     </button>
                   </div>
@@ -506,37 +290,37 @@ export function HeaderBar({
                 onClick={() => openAuthModal()}
                 aria-label="Sign in"
                 title="Sign in with Google or Facebook"
-                className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1.5 rounded-xl bg-slate-900 p-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:min-h-[36px] sm:min-w-[36px] sm:px-2.5"
+                className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-xl bg-slate-900 text-xs font-semibold text-white transition hover:bg-slate-800 sm:h-auto sm:min-h-[40px] sm:w-auto sm:px-3 sm:py-1.5 sm:text-sm dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn className="h-4 w-4 shrink-0" />
                 <span className="hidden sm:inline">Sign in</span>
               </button>
             ))}
         </div>
       </div>
 
-      {/* Mobile Second Row: Full-Width Primary View Switcher */}
-      <div className="border-t border-slate-100 px-3 py-1.5 md:hidden">
+      {/* Mobile & Tablet Second Row: Full-Width Primary View Switcher */}
+      <div className="border-t border-slate-100 px-3 py-2 lg:hidden dark:border-slate-800">
         <nav
           aria-label="Primary view"
-          className="grid w-full grid-cols-3 rounded-xl border border-slate-200 bg-slate-100 p-0.5"
+          className="grid w-full grid-cols-3 rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
         >
           <button
             type="button"
             onClick={() => onChangeView('compare')}
-            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-semibold transition-all ${
               activeView === 'compare'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
             }`}
           >
-            <Columns3 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+            <Columns3 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>Compare</span>
             <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
+              className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                 activeView === 'compare'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                  : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
               }`}
             >
               {selectedCount}
@@ -546,27 +330,27 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onChangeView('simulate')}
-            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-semibold transition-all ${
               activeView === 'simulate'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
             }`}
           >
-            <Calculator className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-            <span>Simulate</span>
+            <Calculator className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span>Yearly Cost</span>
           </button>
 
           <button
             type="button"
             onClick={() => onChangeView('browse')}
-            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold transition-all ${
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-xs font-semibold transition-all ${
               activeView === 'browse'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-50'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
             }`}
           >
-            <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-            <span className="truncate">Explore</span>
+            <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-400" />
+            <span className="truncate">Browse All</span>
           </button>
         </nav>
       </div>
