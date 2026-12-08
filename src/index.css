@@ -6,6 +6,16 @@
     overflow-x: clip;
   }
 
+  html.text-size-large {
+    font-size: 114%;
+  }
+
+  @media (min-width: 640px) {
+    html.text-size-large {
+      font-size: 116%;
+    }
+  }
+
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
@@ -20,6 +30,15 @@
   select,
   textarea {
     touch-action: manipulation;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
   }
 }
 

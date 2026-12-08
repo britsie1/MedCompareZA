@@ -95,20 +95,20 @@ export function AddPlanModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
           <div>
-            <h2 className="font-display text-base font-extrabold text-slate-900">
+            <h2 className="font-display text-lg font-extrabold text-slate-900">
               Add Plans to Compare
             </h2>
-            <p className="text-xs text-slate-500">
-              Click any plan to add or remove it immediately. Sorted by Match Score.
+            <p className="text-xs text-slate-600 sm:text-sm">
+              Click any plan to add or remove it right away. Sorted by Match Score.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close add plan modal"
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1.5"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800"
           >
             <X className="h-5 w-5" />
           </button>
@@ -258,8 +258,8 @@ export function AddPlanModal({
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3">
-          <span className="text-xs font-semibold text-slate-600">
+        <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-5">
+          <span className="text-sm font-semibold text-slate-700">
             Comparing{' '}
             <strong className="text-slate-900">{comparedPlanIds.length}</strong>{' '}
             plan{comparedPlanIds.length === 1 ? '' : 's'}
@@ -267,7 +267,7 @@ export function AddPlanModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+            className="min-h-[42px] rounded-xl bg-emerald-600 px-6 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
           >
             Done
           </button>

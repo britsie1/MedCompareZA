@@ -38,8 +38,16 @@ import { PlanCatalog } from './components/PlanCatalog';
 import { PlanDetailDrawer } from './components/PlanDetailDrawer';
 import { CurrentPlanModal } from './components/CurrentPlanModal';
 import { GlossaryModal } from './components/GlossaryModal';
+import {
+  GuidedSetupModal,
+  type GuidedSetupResult,
+} from './components/GuidedSetupModal';
 import { AuthModal } from './components/AuthModal';
 import { DisclaimerFooter } from './components/DisclaimerFooter';
+import { Sparkles } from 'lucide-react';
+
+const LARGE_TEXT_STORAGE_KEY = 'medcompare_za_large_text_v1';
+const WELCOME_DISMISSED_STORAGE_KEY = 'medcompare_za_welcome_dismissed_v1';
 
 function weightsEqual(a: PriorityWeights, b: PriorityWeights): boolean {
   return (
@@ -85,6 +93,39 @@ export function App() {
   );
   const [isCurrentPlanModalOpen, setIsCurrentPlanModalOpen] = useState(false);
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
+  const [isGuidedSetupOpen, setIsGuidedSetupOpen] = useState(false);
+  const [largeText, setLargeText] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(LARGE_TEXT_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [welcomeDismissed, setWelcomeDismissed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(WELCOME_DISMISSED_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('text-size-large', largeText);
+    try {
+      window.localStorage.setItem(LARGE_TEXT_STORAGE_KEY, String(largeText));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [largeText]);
+
+  const dismissWelcomeBanner = () => {
+    setWelcomeDismissed(true);
+    try {
+      window.localStorage.setItem(WELCOME_DISMISSED_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const { loading: authLoading, user, consumeReturnPlanId } = useAuth();
 
@@ -251,6 +292,24 @@ export function App() {
     }
   };
 
+  const handleCompleteGuidedSetup = (result: GuidedSetupResult) => {
+    setHousehold(result.household);
+    setPersonaId(result.personaId);
+    const nextPersona =
+      PERSONAS.find((p) => p.id === result.personaId) ?? PERSONAS[0]!;
+    setCustomWeights(nextPersona.weights);
+    setCurrentPlanId(result.currentPlanId);
+    if (result.selectedPlanIds && result.selectedPlanIds.length > 0) {
+      const valid = result.selectedPlanIds.filter((id) => planById.has(id));
+      if (valid.length > 0) {
+        setSelectedPlanIds(valid);
+      }
+    }
+    setActiveView('compare');
+    dismissWelcomeBanner();
+    setIsGuidedSetupOpen(false);
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <HeaderBar
@@ -260,12 +319,46 @@ export function App() {
         onChangePlanYear={setPlanYear}
         selectedCount={comparedPlans.length}
         totalPlansCount={activePlans.length}
-        household={household}
-        onChangeHousehold={setHousehold}
+        largeText={largeText}
+        onToggleLargeText={() => setLargeText((prev) => !prev)}
         onOpenGlossary={() => setIsGlossaryOpen(true)}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 px-3 py-4 sm:px-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-3 py-4 sm:px-6">
+        {!welcomeDismissed && (
+          <section className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-white p-4 shadow-xs sm:flex-row sm:items-center sm:px-5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-emerald-800 uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Welcome to MedCompare ZA</span>
+              </div>
+              <h2 className="mt-0.5 font-display text-base font-extrabold text-slate-900 sm:text-lg">
+                Compare South African medical aids in plain English
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-700">
+                Not sure where to start? Answer 3 quick questions and we&apos;ll shortlist the best plans for your household and budget.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsGuidedSetupOpen(true)}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Start 3-Step Guide</span>
+              </button>
+              <button
+                type="button"
+                onClick={dismissWelcomeBanner}
+                className="inline-flex min-h-[42px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                I&apos;ll explore on my own
+              </button>
+            </div>
+          </section>
+        )}
+
         <SetupBar
           personaId={personaId}
           onSelectPersona={handleSelectPersona}
@@ -278,6 +371,7 @@ export function App() {
           currentPlan={currentPlan}
           onOpenCurrentPlanPicker={() => setIsCurrentPlanModalOpen(true)}
           onClearCurrentPlan={() => setCurrentPlanId(null)}
+          onOpenGuidedSetup={() => setIsGuidedSetupOpen(true)}
         />
 
         {activeView === 'compare' ? (
@@ -395,6 +489,18 @@ export function App() {
       <GlossaryModal
         isOpen={isGlossaryOpen}
         onClose={() => setIsGlossaryOpen(false)}
+      />
+
+      <GuidedSetupModal
+        isOpen={isGuidedSetupOpen}
+        planYear={planYear}
+        allPlans={activePlans}
+        scoredMap={scoredMap}
+        household={household}
+        personaId={personaId}
+        currentPlanId={currentPlan?.id ?? null}
+        onComplete={handleCompleteGuidedSetup}
+        onClose={() => setIsGuidedSetupOpen(false)}
       />
 
       <AuthModal />

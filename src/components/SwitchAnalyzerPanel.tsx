@@ -45,9 +45,9 @@ const COVER_STATUS_OPTIONS: Array<{
   id: CoverHistoryStatus;
   label: string;
 }> = [
-  { id: 'continuous_24m_plus', label: '24+ mos (<90d gap)' },
-  { id: 'continuous_under_24m', label: '<24 mos (<90d gap)' },
-  { id: 'gap_over_90_days', label: '>90d gap / First-time' },
+  { id: 'continuous_24m_plus', label: 'Covered 2+ years (no big gap)' },
+  { id: 'continuous_under_24m', label: 'Covered under 2 years' },
+  { id: 'gap_over_90_days', label: 'First time or 90+ day gap' },
 ];
 
 const VERDICT_BADGE_CLASSES: Record<SwitchVerdictTag, string> = {
@@ -140,49 +140,49 @@ export function SwitchAnalyzerPanel({
   return (
     <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-xs">
       {/* Anchor Header Strip */}
-      <div className="flex flex-col gap-3 bg-gradient-to-r from-sky-50/80 via-white to-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+      <div className="flex flex-col gap-3 bg-gradient-to-r from-sky-50/80 via-white to-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-sky-600 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
-              <BookmarkCheck className="h-3 w-3" />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-600 px-3 py-0.5 text-xs font-bold tracking-wide text-white uppercase">
+              <BookmarkCheck className="h-3.5 w-3.5" />
               My Current Plan
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-              <span className={`h-2 w-2 rounded-full ${currentScheme.dotClass}`} />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
+              <span className={`h-2.5 w-2.5 rounded-full ${currentScheme.dotClass}`} />
               {currentScheme.shortName}
             </span>
-            <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-700">
-              {currentPlan.specialistRatePercent}% tariff
+            <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-slate-800">
+              {currentPlan.specialistRatePercent}% specialist rate
             </span>
           </div>
 
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <h2 className="font-display text-sm font-extrabold text-slate-900 sm:text-base">
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 className="font-display text-base font-extrabold text-slate-900 sm:text-lg">
               {currentPlan.schemeName} {currentPlan.name}
             </h2>
-            <span className="text-xs font-bold tabular-nums text-slate-800">
+            <span className="text-sm font-extrabold tabular-nums text-slate-900">
               {formatRand(currentPricing.monthlyTotal)}/mo
             </span>
-            <span className="text-[11px] tabular-nums text-slate-500">
+            <span className="text-xs tabular-nums text-slate-600 sm:text-sm">
               ({formatRand(currentPricing.monthlyTotal * 12)}/yr ·{' '}
               {currentPricing.annualMsa > 0
-                ? `${formatRand(currentPricing.annualMsa)}/yr MSA`
-                : 'No personal MSA'}
+                ? `${formatRand(currentPricing.annualMsa)}/yr savings`
+                : 'No personal savings'}
               )
             </span>
           </div>
         </div>
 
         {/* Right Action Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {!isCurrentInMatrix && (
             <button
               type="button"
               onClick={() => onAddPlanToCompare(currentPlan.id)}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 sm:text-sm"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add to matrix</span>
+              <Plus className="h-4 w-4" />
+              <span>Add to comparison</span>
             </button>
           )}
 
@@ -190,21 +190,21 @@ export function SwitchAnalyzerPanel({
             type="button"
             onClick={() => setShowLjpPanel((prev) => !prev)}
             aria-expanded={showLjpPanel}
-            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition sm:text-sm ${
               showLjpPanel || ljp.applies
-                ? 'border-amber-300 bg-amber-50 text-amber-900'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-amber-300 bg-amber-50 text-amber-950'
+                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
             }`}
           >
-            <Calculator className="h-3.5 w-3.5" />
-            <span>LJP &amp; Waiting Periods</span>
+            <Calculator className="h-4 w-4" />
+            <span>Late-Joiner Fees &amp; Waiting Periods</span>
             {ljp.applies && (
-              <span className="rounded-full bg-rose-600 px-1.5 py-0.2 text-[10px] font-bold tabular-nums text-white">
+              <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold tabular-nums text-white">
                 +{ljp.penaltyPercent}%
               </span>
             )}
             <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform ${
+              className={`h-4 w-4 transition-transform ${
                 showLjpPanel ? 'rotate-180' : ''
               }`}
             />
@@ -213,9 +213,9 @@ export function SwitchAnalyzerPanel({
           <button
             type="button"
             onClick={onOpenPicker}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 transition hover:bg-slate-50 sm:text-sm"
           >
-            <RefreshCw className="h-3 w-3" />
+            <RefreshCw className="h-3.5 w-3.5" />
             <span>Change</span>
           </button>
 
@@ -224,9 +224,9 @@ export function SwitchAnalyzerPanel({
             onClick={onClearCurrentPlan}
             aria-label="Clear current plan"
             title="Clear current plan"
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:text-sm"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
             <span className="hidden sm:inline">Clear</span>
           </button>
         </div>
@@ -234,20 +234,20 @@ export function SwitchAnalyzerPanel({
 
       {/* Collapsible LJP & Waiting Periods Calculator */}
       {showLjpPanel && (
-        <div className="border-t border-sky-100 bg-slate-50/80 p-3.5 sm:px-5 sm:py-4">
+        <div className="border-t border-sky-100 bg-slate-50/80 p-4 sm:px-5 sm:py-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Left Inputs */}
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-xs font-extrabold text-slate-900">
-                Late-Joiner Penalty (LJP) &amp; Cover History
+            <div className="space-y-3.5 rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="text-sm font-extrabold text-slate-900">
+                Late-Joiner Fee &amp; Cover History
               </div>
 
               <label className="block">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-700">
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="font-semibold text-slate-800">
                     Oldest Adult Joining Age
                   </span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-bold tabular-nums text-slate-900">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-extrabold tabular-nums text-slate-900">
                     Age {applicantAge}
                   </span>
                 </div>
@@ -258,16 +258,16 @@ export function SwitchAnalyzerPanel({
                   step={1}
                   value={applicantAge}
                   onChange={(e) => handleAgeChange(Number(e.target.value))}
-                  className="mt-1.5 h-2 w-full cursor-pointer accent-sky-600 sm:h-1.5"
+                  className="mt-2 h-2.5 w-full cursor-pointer accent-sky-600"
                 />
               </label>
 
               <label className="block">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-700">
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="font-semibold text-slate-800">
                     Years on SA Medical Aid Since Age 35
                   </span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-bold tabular-nums text-slate-900">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-extrabold tabular-nums text-slate-900">
                     {clampedCreditable} / {maxCreditable} yrs
                   </span>
                 </div>
@@ -281,15 +281,15 @@ export function SwitchAnalyzerPanel({
                   onChange={(e) =>
                     setCreditableYearsSince35(Number(e.target.value))
                   }
-                  className="mt-1.5 h-2 w-full cursor-pointer accent-sky-600 disabled:cursor-not-allowed disabled:opacity-40 sm:h-1.5"
+                  className="mt-2 h-2.5 w-full cursor-pointer accent-sky-600 disabled:cursor-not-allowed disabled:opacity-40"
                 />
               </label>
 
               <div>
-                <div className="mb-1.5 text-xs font-semibold text-slate-700">
-                  Prior SA Medical Aid Continuity
+                <div className="mb-2 text-xs font-bold text-slate-800 sm:text-sm">
+                  Your Previous Medical Aid Cover
                 </div>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {COVER_STATUS_OPTIONS.map((opt) => {
                     const active = coverStatus === opt.id;
                     return (
@@ -297,10 +297,10 @@ export function SwitchAnalyzerPanel({
                         key={opt.id}
                         type="button"
                         onClick={() => setCoverStatus(opt.id)}
-                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                        className={`min-h-[40px] rounded-xl border px-2.5 py-2 text-xs font-bold transition ${
                           active
                             ? 'border-sky-600 bg-sky-600 text-white shadow-2xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
                         }`}
                       >
                         {opt.label}
@@ -312,67 +312,67 @@ export function SwitchAnalyzerPanel({
             </div>
 
             {/* Right Live Results */}
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-slate-900">
-                  Statutory Penalty &amp; Waiting Period Assessment
+                <span className="text-sm font-extrabold text-slate-900">
+                  Late-Joiner Fee &amp; Waiting Period Result
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${
                     ljp.penaltyPercent === 0
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-emerald-100 text-emerald-900'
                       : ljp.penaltyPercent === 5
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-rose-100 text-rose-900'
                   }`}
                 >
-                  <ShieldAlert className="h-3 w-3" />
+                  <ShieldAlert className="h-3.5 w-3.5" />
                   {ljp.bandLabel}
                 </span>
               </div>
 
-              <p className="text-[11px] leading-relaxed text-slate-600">
-                Regulation 13 LJP applies only to the{' '}
-                <strong>risk portion</strong> of contributions (not Medical Savings).{' '}
+              <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
+                South African late-joiner fees apply only to the{' '}
+                <strong>hospital &amp; cover portion</strong> (not your Medical Savings).{' '}
                 {ljp.applies ? (
-                  <span className="font-semibold text-rose-700">
-                    On your current plan&apos;s risk portion (
+                  <span className="font-bold text-rose-700">
+                    On your current plan&apos;s cover portion (
                     {formatRand(currentPricing.monthlyNetRiskCost)}/mo), a{' '}
-                    {ljp.penaltyPercent}% penalty adds ~
+                    {ljp.penaltyPercent}% fee adds ~
                     {formatRand(currentRiskLjpRand)}/mo.
                   </span>
                 ) : (
-                  <span className="font-semibold text-emerald-700">
-                    No late-joiner surcharge applies.
+                  <span className="font-bold text-emerald-700">
+                    No late-joiner fee applies.
                   </span>
                 )}
               </p>
 
-              <div className="space-y-1.5 border-t border-slate-100 pt-2">
-                <div className="flex items-start gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] text-emerald-950">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              <div className="space-y-2 border-t border-slate-100 pt-2.5">
+                <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-950">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                   <span>
-                    <strong>Same-Scheme ({currentScheme.shortName}):</strong> 0-month waiting periods during annual option change.
+                    <strong>Same Scheme ({currentScheme.shortName}):</strong> 0-month waiting periods when changing plans at year-end.
                   </span>
                 </div>
 
                 <div
-                  className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
+                  className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
                     crossSchemeWait.severity === 'high'
                       ? 'border-rose-200 bg-rose-50/80 text-rose-950'
                       : 'border-amber-200 bg-amber-50/80 text-amber-950'
                   }`}
                 >
                   <Clock
-                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
                       crossSchemeWait.severity === 'high'
                         ? 'text-rose-600'
                         : 'text-amber-600'
                     }`}
                   />
                   <div>
-                    <strong>Cross-Scheme: {crossSchemeWait.headline}</strong>
-                    <div className="mt-0.5 opacity-90">
+                    <strong>Switching to Another Scheme: {crossSchemeWait.headline}</strong>
+                    <div className="mt-0.5 opacity-95">
                       {crossSchemeWait.explanation}
                     </div>
                   </div>
@@ -491,29 +491,29 @@ export function SwitchAnalyzerPanel({
                     </div>
 
                     {/* What You Gain vs What You Lose */}
-                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {/* Gains */}
-                      <div className="rounded-lg border border-emerald-200/70 bg-white p-2.5">
-                        <div className="mb-1.5 text-[10px] font-bold tracking-wide text-emerald-800 uppercase">
+                      <div className="rounded-xl border border-emerald-200 bg-white p-3">
+                        <div className="mb-1.5 text-xs font-extrabold tracking-wide text-emerald-800 uppercase">
                           What You Gain
                         </div>
                         {analysis.gains.length === 0 ? (
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-xs text-slate-500">
                             No major benefit upgrades
                           </div>
                         ) : (
-                          <ul className="space-y-1">
+                          <ul className="space-y-1.5">
                             {analysis.gains.slice(0, 4).map((item) => (
                               <li
                                 key={`${item.category}-${item.label}`}
-                                className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-700"
+                                className="flex items-start gap-2 text-xs leading-snug text-slate-800 sm:text-sm"
                               >
-                                <PlusCircle className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />
+                                <PlusCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
                                 <span>
-                                  <strong className="font-semibold text-slate-900">
+                                  <strong className="font-bold text-slate-900">
                                     {item.label}
                                   </strong>{' '}
-                                  <span className="text-slate-500">
+                                  <span className="text-slate-600">
                                     ({item.detail})
                                   </span>
                                 </span>
@@ -524,27 +524,27 @@ export function SwitchAnalyzerPanel({
                       </div>
 
                       {/* Losses */}
-                      <div className="rounded-lg border border-amber-200/70 bg-white p-2.5">
-                        <div className="mb-1.5 text-[10px] font-bold tracking-wide text-amber-900 uppercase">
+                      <div className="rounded-xl border border-amber-200 bg-white p-3">
+                        <div className="mb-1.5 text-xs font-extrabold tracking-wide text-amber-900 uppercase">
                           What You Lose
                         </div>
                         {analysis.losses.length === 0 ? (
-                          <div className="text-[11px] font-medium text-emerald-700">
+                          <div className="text-xs font-semibold text-emerald-700">
                             No major benefit downgrades
                           </div>
                         ) : (
-                          <ul className="space-y-1">
+                          <ul className="space-y-1.5">
                             {analysis.losses.slice(0, 4).map((item) => (
                               <li
                                 key={`${item.category}-${item.label}`}
-                                className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-700"
+                                className="flex items-start gap-2 text-xs leading-snug text-slate-800 sm:text-sm"
                               >
-                                <MinusCircle className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />
+                                <MinusCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
                                 <span>
-                                  <strong className="font-semibold text-slate-900">
+                                  <strong className="font-bold text-slate-900">
                                     {item.label}
                                   </strong>{' '}
-                                  <span className="text-slate-500">
+                                  <span className="text-slate-600">
                                     ({item.detail})
                                   </span>
                                 </span>

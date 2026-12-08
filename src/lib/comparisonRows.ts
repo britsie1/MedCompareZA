@@ -118,7 +118,7 @@ export const COMPARISON_ROWS: ComparisonRowDef[] = [
   {
     id: 'effective-risk-cost',
     category: 'Pricing & Value',
-    label: 'Effective Risk Cost (ex-MSA)',
+    label: 'Hospital & Cover Cost (excl. Savings)',
     tooltip:
       'Your monthly premium MINUS the portion put into your personal Medical Savings Account (MSA) — shows the true insurance cost of hospital & risk cover.',
     renderCell: (plan, entry) => ({
@@ -135,7 +135,7 @@ export const COMPARISON_ROWS: ComparisonRowDef[] = [
   {
     id: 'annual-msa',
     category: 'Pricing & Value',
-    label: 'Annual Household MSA',
+    label: 'Yearly Medical Savings (MSA)',
     tooltip:
       'Medical Savings Account (MSA): personal day-to-day funds allocated from your contributions that roll over with interest if unused.',
     renderCell: (plan, entry) => ({
@@ -244,7 +244,7 @@ export const COMPARISON_ROWS: ComparisonRowDef[] = [
   {
     id: 'specialist-rate',
     category: 'Hospital & Specialist Cover',
-    label: 'In-Hospital Specialist Rate',
+    label: 'Hospital Specialist Pay Rate',
     tooltip:
       'Scheme Tariff / DHR % paid to surgeons, anaesthetists & specialists in hospital. Many SA private specialists charge 200%–300% of scheme rate.',
     renderCell: (plan) => ({
@@ -267,7 +267,7 @@ export const COMPARISON_ROWS: ComparisonRowDef[] = [
   {
     id: 'planned-copay',
     category: 'Hospital & Specialist Cover',
-    label: 'Planned Admission Co-Pay',
+    label: 'Planned Hospital Co-payments',
     tooltip:
       'Upfront excess/co-payment required when booking a planned hospital admission or choosing a non-network hospital.',
     renderCell: (plan) => ({
@@ -344,7 +344,7 @@ export const COMPARISON_ROWS: ComparisonRowDef[] = [
   {
     id: 'atb-safety-net',
     category: 'Day-to-Day & Out-of-Hospital',
-    label: 'Above Threshold / Safety Net',
+    label: 'Extra Day-to-Day Safety Net (ATB)',
     tooltip:
       'Above Threshold Benefit (ATB) / Extended Cover: insured day-to-day cover that kicks in after your MSA and self-payment gap are exhausted.',
     renderCell: (plan) => ({
@@ -483,7 +483,7 @@ export const COMPARISON_ROWS: ComparisonRowDef[] = [
 export const YOY_INCREASE_ROW: ComparisonRowDef = {
   id: 'yoy-increase',
   category: 'Pricing & Value',
-  label: '2027 vs 2026 Price Change',
+  label: '2027 Price Change (vs 2026)',
   tooltip:
     'Household-specific year-on-year monthly premium change compared to 2026 rates (reflects income band shifts and child rate changes).',
   renderCell: (plan, entry) => {
