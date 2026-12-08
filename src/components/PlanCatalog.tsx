@@ -387,12 +387,12 @@ export function PlanCatalog({
   return (
     <section className="space-y-4 pb-24 sm:pb-20">
       {/* Streamlined Search & Filter Panel */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <div className="mb-3 border-b border-slate-100 pb-3">
-          <h2 className="font-display text-base font-extrabold text-slate-900 sm:text-lg">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+          <h2 className="font-display text-base font-extrabold text-slate-900 sm:text-lg dark:text-slate-50">
             Browse All {plans.length} Plans ({planYear})
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
             Search by plan name or scheme, filter by plan type or monthly budget, and tap <strong>Compare</strong> on any plans you want to see side by side.
           </p>
         </div>
@@ -400,20 +400,20 @@ export function PlanCatalog({
         {/* Row 1: Search, Sort, More Filters, Popular Sets Dropdown */}
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative w-full sm:w-auto sm:min-w-[240px] sm:flex-1">
-            <Search className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search plans, schemes, or features (e.g. Classic Saver, 200%, KeyCare)..."
-              className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-base"
+              className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:text-base dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-slate-800"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute top-2.5 right-2 rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-800"
+                className="absolute top-2.5 right-2 rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -425,7 +425,7 @@ export function PlanCatalog({
             aria-label="Sort plans by"
             value={effectiveSortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none sm:w-auto"
+            className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="best_match">Sort: Best Match</option>
             <option value="lowest_cost">Sort: Lowest Monthly Price</option>
@@ -441,13 +441,13 @@ export function PlanCatalog({
           <button
             type="button"
             onClick={() => setShowMoreFilters((prev) => !prev)}
-            className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition sm:flex-none ${
+            className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm font-semibold transition sm:flex-none ${
               showMoreFilters || advancedFilterCount > 0
-                ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
-                : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
+                : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
             <span>More Filters</span>
             {advancedFilterCount > 0 && (
               <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
@@ -461,12 +461,12 @@ export function PlanCatalog({
               type="button"
               onClick={() => setShowPresetsMenu((prev) => !prev)}
               aria-expanded={showPresetsMenu}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 sm:w-auto"
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-              <Sparkles className="h-4 w-4 text-emerald-700" />
+              <Sparkles className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
               <span>Popular Sets</span>
               <ChevronDown
-                className={`h-4 w-4 text-slate-500 transition-transform ${
+                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform dark:text-slate-400 ${
                   showPresetsMenu ? 'rotate-180' : ''
                 }`}
               />
@@ -475,20 +475,20 @@ export function PlanCatalog({
             {showPresetsMenu && (
               <>
                 <div
-                  className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden"
+                  className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden dark:bg-slate-950/60"
                   onClick={() => setShowPresetsMenu(false)}
                   aria-hidden="true"
                 />
-                <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 max-h-[70dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:bottom-auto sm:z-40 sm:mt-2 sm:max-h-none sm:w-80">
-                  <div className="mb-1 flex items-center justify-between border-b border-slate-100 px-3 py-2 sm:hidden">
-                    <span className="font-display text-sm font-bold text-slate-900">
+                <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 max-h-[70dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:bottom-auto sm:z-40 sm:mt-2 sm:max-h-none sm:w-80 dark:border-slate-700 dark:bg-slate-900">
+                  <div className="mb-1 flex items-center justify-between border-b border-slate-100 px-3 py-2 sm:hidden dark:border-slate-800">
+                    <span className="font-display text-sm font-bold text-slate-900 dark:text-slate-50">
                       Popular Plan Sets
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowPresetsMenu(false)}
                       aria-label="Close popular sets"
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                       <X className="h-5 w-5" />
                     </button>
@@ -501,12 +501,12 @@ export function PlanCatalog({
                         onApplyPreset(preset.planIds);
                         setShowPresetsMenu(false);
                       }}
-                      className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50"
+                      className="flex w-full flex-col rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
                     >
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
                         {preset.label}
                       </span>
-                      <span className="mt-0.5 text-xs leading-snug text-slate-600">
+                      <span className="mt-0.5 text-xs leading-snug text-slate-600 dark:text-slate-400">
                         {preset.description}
                       </span>
                     </button>
@@ -528,7 +528,7 @@ export function PlanCatalog({
                 className={`min-h-[38px] shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-bold transition sm:text-sm ${
                   selectedTier === tier.id
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
                 {tier.label}
@@ -536,8 +536,8 @@ export function PlanCatalog({
             ))}
           </div>
 
-          <div className="flex min-h-[42px] shrink-0 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2">
-            <span className="shrink-0 text-xs font-bold text-slate-700 sm:text-sm">
+          <div className="flex min-h-[42px] shrink-0 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-slate-700 dark:bg-slate-800">
+            <span className="shrink-0 text-xs font-bold text-slate-700 sm:text-sm dark:text-slate-300">
               Max Budget:
             </span>
             <input
@@ -548,9 +548,9 @@ export function PlanCatalog({
               aria-label="Maximum monthly household budget"
               value={effectiveMaxBudget}
               onChange={(e) => setMaxBudget(Number(e.target.value))}
-              className="min-w-0 flex-1 cursor-pointer accent-emerald-600 sm:w-36 sm:flex-none"
+              className="min-w-0 flex-1 cursor-pointer accent-emerald-600 sm:w-36 sm:flex-none dark:accent-emerald-500"
             />
-            <span className="w-20 shrink-0 text-right text-xs font-extrabold tabular-nums text-emerald-800 sm:text-sm">
+            <span className="w-20 shrink-0 text-right text-xs font-extrabold tabular-nums text-emerald-800 sm:text-sm dark:text-emerald-400">
               {effectiveMaxBudget >= maxHouseholdBudgetCeiling
                 ? 'Any'
                 : `≤ ${formatRand(effectiveMaxBudget)}`}
@@ -560,9 +560,9 @@ export function PlanCatalog({
 
         {/* Collapsible More Filters (Scheme + Must-Have Chips) */}
         {showMoreFilters && (
-          <div className="mt-3.5 space-y-3 border-t border-slate-100 pt-3.5">
+          <div className="mt-3.5 space-y-3 border-t border-slate-100 pt-3.5 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-bold tracking-wide text-slate-600 uppercase">
+              <span className="mr-1 text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
                 Medical Aid:
               </span>
               <button
@@ -570,8 +570,8 @@ export function PlanCatalog({
                 onClick={() => setSelectedScheme('all')}
                 className={`min-h-[36px] rounded-xl border px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
                   selectedScheme === 'all'
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
                 All Schemes
@@ -586,7 +586,7 @@ export function PlanCatalog({
                     className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
                       active
                         ? `${scheme.badgeBgClass} ${scheme.badgeTextClass} ${scheme.badgeBorderClass} ring-1 ring-current`
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
                     <span className={`h-2.5 w-2.5 rounded-full ${scheme.dotClass}`} />
@@ -597,7 +597,7 @@ export function PlanCatalog({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-bold tracking-wide text-slate-600 uppercase">
+              <span className="mr-1 text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
                 Must Have:
               </span>
               {[
@@ -628,8 +628,8 @@ export function PlanCatalog({
                   onClick={chip.toggle}
                   className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
                     chip.checked
-                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
                   {chip.checked && <Check className="h-3.5 w-3.5" />}
@@ -642,10 +642,10 @@ export function PlanCatalog({
       </div>
 
       {/* Result Count Bar + Removable Active Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300">
         <div className="flex flex-wrap items-center gap-2">
           <span>
-            Showing <strong className="font-extrabold text-slate-900">{filteredPlans.length}</strong>{' '}
+            Showing <strong className="font-extrabold text-slate-900 dark:text-slate-50">{filteredPlans.length}</strong>{' '}
             of {plans.length} plans
           </span>
 
@@ -654,7 +654,7 @@ export function PlanCatalog({
               key={tag.key}
               type="button"
               onClick={tag.onClear}
-              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
             >
               <span>{tag.label}</span>
               <X className="h-3.5 w-3.5" />
@@ -665,7 +665,7 @@ export function PlanCatalog({
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-1 text-xs font-bold text-rose-700 hover:underline sm:text-sm"
+              className="ml-1 text-xs font-bold text-rose-700 hover:underline sm:text-sm dark:text-rose-400"
             >
               Reset all filters
             </button>
@@ -676,7 +676,7 @@ export function PlanCatalog({
           <button
             type="button"
             onClick={onGoToCompare}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline dark:text-emerald-400"
           >
             Compare selected ({selectedPlanIds.length})
             <ArrowRight className="h-4 w-4" />
@@ -686,17 +686,17 @@ export function PlanCatalog({
 
       {/* Plans Grid */}
       {filteredPlans.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-          <h3 className="font-display text-base font-bold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50">
             No medical aid plans match these exact filters
           </h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Try raising your monthly budget slider or clearing one of the active filters.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
             Reset All Filters
           </button>
@@ -712,10 +712,10 @@ export function PlanCatalog({
             return (
               <article
                 key={plan.id}
-                className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white transition-all ${
+                className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white transition-all dark:bg-slate-900 ${
                   isSelected
-                    ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm'
-                    : 'border-slate-200 shadow-xs hover:border-slate-300'
+                    ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm dark:border-emerald-500'
+                    : 'border-slate-200 shadow-xs hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
                 }`}
               >
                 {/* Zone 1: Subtle Top Accent Bar */}
@@ -725,7 +725,7 @@ export function PlanCatalog({
                   {/* Zone 2: Quiet Metadata + Plan Name + Match Score */}
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
                         <span
                           className={`h-2.5 w-2.5 shrink-0 rounded-full ${scheme.dotClass}`}
                         />
@@ -733,7 +733,7 @@ export function PlanCatalog({
                           {scheme.shortName} · {PLAN_TIER_LABELS[plan.tier]}
                         </span>
                         {plan.id === currentPlanId && (
-                          <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-900">
+                          <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-900 dark:bg-sky-950/60 dark:text-sky-300">
                             My Current Plan
                           </span>
                         )}
@@ -741,7 +741,7 @@ export function PlanCatalog({
                       <button
                         type="button"
                         onClick={() => onInspectPlan(plan.id)}
-                        className="mt-1 text-left font-display text-lg font-extrabold leading-snug text-slate-900 transition hover:text-emerald-700"
+                        className="mt-1 text-left font-display text-lg font-extrabold leading-snug text-slate-900 transition hover:text-emerald-700 dark:text-slate-50 dark:hover:text-emerald-400"
                       >
                         {plan.name}
                       </button>
@@ -750,10 +750,10 @@ export function PlanCatalog({
                     <div
                       className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-center ${
                         entry.score.overall >= 80
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : entry.score.overall >= 65
-                            ? 'border-sky-200 bg-sky-50 text-sky-900'
-                            : 'border-slate-200 bg-slate-100 text-slate-800'
+                            ? 'border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-300'
+                            : 'border-slate-200 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <div className="text-base font-extrabold leading-none tabular-nums">
@@ -769,12 +769,12 @@ export function PlanCatalog({
                   </div>
 
                   {/* Zone 3: Clean Price Strip */}
-                  <div className="mt-3 flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
+                  <div className="mt-3 flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline gap-1.5">
-                        <div className="text-xl font-extrabold leading-tight tabular-nums text-slate-900">
+                        <div className="text-xl font-extrabold leading-tight tabular-nums text-slate-900 dark:text-slate-50">
                           {formatRand(entry.pricing.monthlyTotal)}
-                          <span className="text-xs font-semibold text-slate-600">
+                          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                             /mo
                           </span>
                         </div>
@@ -786,8 +786,8 @@ export function PlanCatalog({
                           <div
                             className={`mt-0.5 text-xs font-bold tabular-nums ${
                               entry.pricing.monthlyTotal < currentPlanMonthlyTotal
-                                ? 'text-emerald-700'
-                                : 'text-rose-700'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-rose-700 dark:text-rose-400'
                             }`}
                           >
                             {entry.pricing.monthlyTotal < currentPlanMonthlyTotal
@@ -800,24 +800,24 @@ export function PlanCatalog({
                           </div>
                         )}
                       {entry.pricing.freeChildrenCount > 0 ? (
-                        <div className="mt-0.5 text-xs font-semibold text-emerald-800">
+                        <div className="mt-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
                           {entry.pricing.freeChildrenCount}{' '}
                           {entry.pricing.freeChildrenCount > 1 ? 'children' : 'child'} free
                         </div>
                       ) : entry.pricing.activeIncomeBandLabel ? (
-                        <div className="mt-0.5 text-xs font-semibold text-violet-800">
+                        <div className="mt-0.5 text-xs font-semibold text-violet-800 dark:text-violet-300">
                           Band: {entry.pricing.activeIncomeBandLabel}
                         </div>
                       ) : null}
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <div className="text-xs font-extrabold tabular-nums text-slate-900 sm:text-sm">
+                      <div className="text-xs font-extrabold tabular-nums text-slate-900 sm:text-sm dark:text-slate-50">
                         {entry.pricing.annualMsa > 0
                           ? `${formatRand(entry.pricing.annualMsa)}/yr savings`
                           : 'No Medical Savings'}
                       </div>
-                      <div className="text-xs text-slate-600">
+                      <div className="text-xs text-slate-600 dark:text-slate-400">
                         {plan.msaPercentage > 0
                           ? `${plan.msaPercentage}% savings`
                           : plan.hasAtb
@@ -829,10 +829,10 @@ export function PlanCatalog({
 
                   {/* Zone 4: 3 Concise Inline Spec Items */}
                   <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-800">
+                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                       {plan.specialistRatePercent}% specialists
                     </span>
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-800">
+                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                       {plan.hospitalAccess === 'any'
                         ? 'Any hospital'
                         : plan.hospitalAccess === 'configurable'
@@ -842,8 +842,8 @@ export function PlanCatalog({
                     <span
                       className={`rounded-lg px-2.5 py-1 ${
                         isStateChronic
-                          ? 'bg-amber-100 text-amber-950'
-                          : 'bg-slate-100 text-slate-800'
+                          ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200'
+                          : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
                       }`}
                     >
                       {plan.chronicConditionsCount} chronic
@@ -854,15 +854,15 @@ export function PlanCatalog({
                   {/* Zone 5: 1 Crisp Key Takeaway (or critical State-only warning) */}
                   <div className="mt-3 text-sm">
                     {isStateChronic && plan.watchOuts[0] ? (
-                      <div className="flex items-start gap-2 text-amber-950">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                      <div className="flex items-start gap-2 text-amber-950 dark:text-amber-200">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                         <span className="line-clamp-2 text-xs leading-relaxed sm:text-sm">
                           {plan.watchOuts[0]}
                         </span>
                       </div>
                     ) : plan.highlights[0] ? (
-                      <div className="flex items-start gap-2 text-slate-700">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <div className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <span className="line-clamp-2 text-xs leading-relaxed sm:text-sm">
                           {plan.highlights[0]}
                         </span>
@@ -872,7 +872,7 @@ export function PlanCatalog({
                 </div>
 
                 {/* Zone 5.5: Social Likes/Dislikes & Comments */}
-                <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 sm:px-5">
+                <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 sm:px-5 dark:border-slate-800">
                   <PlanVoteButtons
                     planId={plan.id}
                     planName={plan.name}
@@ -883,18 +883,18 @@ export function PlanCatalog({
                   <button
                     type="button"
                     onClick={() => onInspectPlanComments(plan.id)}
-                    className="text-xs font-bold text-slate-600 transition hover:text-emerald-700"
+                    className="text-xs font-bold text-slate-600 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"
                   >
                     Comments
                   </button>
                 </div>
 
                 {/* Zone 6: Clean Footer (Details + Brochure + Compare Toggle) */}
-                <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+                <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/50">
                   <button
                     type="button"
                     onClick={() => onInspectPlan(plan.id)}
-                    className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 transition hover:bg-slate-100"
+                    className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     Details
                   </button>
@@ -905,9 +905,9 @@ export function PlanCatalog({
                       rel="noopener noreferrer"
                       title={`Open official ${planYear} brochure (PDF)`}
                       aria-label={`${plan.name} official ${planYear} brochure PDF`}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-100"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                      <FileText className="h-4 w-4 text-slate-600" />
+                      <FileText className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                       <span>Brochure</span>
                     </a>
                   )}
@@ -916,8 +916,8 @@ export function PlanCatalog({
                     onClick={() => onTogglePlan(plan.id)}
                     className={`flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                       isSelected
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-900'
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:hover:bg-emerald-500'
+                        : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200'
                     }`}
                   >
                     {isSelected ? (
@@ -943,7 +943,7 @@ export function PlanCatalog({
       {selectedPlanIds.length > 0 && (
         <div
           ref={mobileDockRef}
-          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-4xl rounded-2xl border border-slate-700/80 bg-slate-900/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md"
+          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-4xl rounded-2xl border border-slate-700/80 bg-slate-900/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md dark:border-slate-600/80 dark:bg-slate-800/95"
         >
           {/* Mobile Expanded Selected Plans Popover */}
           {mobileDockExpanded && (

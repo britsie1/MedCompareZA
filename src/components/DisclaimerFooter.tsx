@@ -7,12 +7,12 @@ interface DisclaimerFooterProps {
 
 export function DisclaimerFooter({ planYear }: DisclaimerFooterProps) {
   return (
-    <footer className="mt-10 border-t border-slate-200 bg-white py-6">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-sm">
+    <footer className="mt-10 border-t border-slate-200 bg-white py-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-sm dark:text-slate-400">
         <div className="flex items-start gap-2.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
           <p className="leading-relaxed">
-            <strong className="font-bold text-slate-800">
+            <strong className="font-bold text-slate-800 dark:text-slate-200">
               {planYear} South African Scheme Data:
             </strong>{' '}
             {planYear === 2027
@@ -21,7 +21,7 @@ export function DisclaimerFooter({ planYear }: DisclaimerFooterProps) {
             {' '}Income-based plans require verified proof of monthly household income.
           </p>
         </div>
-        <p className="text-slate-600 sm:max-w-xs sm:text-right lg:max-w-sm">
+        <p className="text-slate-600 sm:max-w-xs sm:text-right lg:max-w-sm dark:text-slate-400">
           Informational comparison only (not FAIS financial advice). Confirm final benefit schedules with an accredited broker or scheme brochure.
         </p>
       </div>

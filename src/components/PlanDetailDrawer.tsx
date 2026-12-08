@@ -157,20 +157,20 @@ export function PlanDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs dark:bg-slate-950/75"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${plan.schemeName} ${plan.name} details`}
     >
       <div
-        className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl"
+        className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl dark:bg-slate-900 dark:border-l dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`h-1.5 w-full shrink-0 ${scheme.accentBarClass}`} />
 
         {/* Drawer Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-slate-800">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -183,12 +183,12 @@ export function PlanDetailDrawer({
               >
                 {PLAN_TIER_LABELS[plan.tier]}
               </span>
-              <span className="text-xs font-medium text-slate-600">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Eff. {plan.effectiveDate}
               </span>
               <PlanYearBadge plan={plan} yoy={entry.yoy} compact />
             </div>
-            <h2 className="mt-1.5 font-display text-xl font-extrabold text-slate-900">
+            <h2 className="mt-1.5 font-display text-xl font-extrabold text-slate-900 dark:text-slate-50">
               {plan.schemeName} {plan.name}
             </h2>
           </div>
@@ -197,7 +197,7 @@ export function PlanDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close plan details"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -205,10 +205,10 @@ export function PlanDetailDrawer({
 
         {/* Scrollable Content */}
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-3.5 sm:px-5 sm:py-4">
-          <p className="text-sm leading-relaxed text-slate-600">{plan.tagline}</p>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{plan.tagline}</p>
 
           {/* Community Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/60">
             <PlanVoteButtons planId={plan.id} planName={plan.name} size="sm" />
             <button
               type="button"
@@ -218,7 +218,7 @@ export function PlanDetailDrawer({
                   block: 'start',
                 })
               }
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
             >
               <MessageSquare className="h-3.5 w-3.5" />
               <span>Jump to comments</span>
@@ -226,26 +226,26 @@ export function PlanDetailDrawer({
           </div>
 
           {/* Household Cost Breakdown */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/60">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <div className="text-xs font-bold tracking-wide text-slate-600 uppercase">
+                <div className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
                   Your Monthly Contribution
                 </div>
-                <div className="text-2xl font-extrabold tabular-nums text-slate-900">
+                <div className="text-2xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
                   {formatRand(pricing.monthlyTotal)}
-                  <span className="text-sm font-semibold text-slate-600">/mo</span>
+                  <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">/mo</span>
                 </div>
               </div>
 
               <div className="text-left sm:text-right">
-                <div className="text-xs font-bold tracking-wide text-slate-600 uppercase">
+                <div className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
                   Hospital &amp; Cover Cost (excl. Savings)
                 </div>
-                <div className="text-base font-extrabold tabular-nums text-slate-900">
+                <div className="text-base font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
                   {formatRand(pricing.monthlyNetRiskCost)}/mo
                 </div>
-                <div className="text-xs text-slate-600">
+                <div className="text-xs text-slate-600 dark:text-slate-400">
                   {pricing.annualMsa > 0
                     ? `${formatRand(pricing.annualMsa)}/yr savings (${formatRand(
                         pricing.monthlyMsa,
@@ -255,10 +255,10 @@ export function PlanDetailDrawer({
               </div>
             </div>
 
-            <div className="mt-3 space-y-1.5 border-t border-slate-200/80 pt-3 text-sm text-slate-700">
+            <div className="mt-3 space-y-1.5 border-t border-slate-200/80 pt-3 text-sm text-slate-700 dark:border-slate-700/80 dark:text-slate-300">
               <div className="flex justify-between">
                 <span>1 Main Member</span>
-                <span className="font-semibold tabular-nums text-slate-900">
+                <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                   {formatRand(pricing.principalRate)}/mo
                 </span>
               </div>
@@ -267,7 +267,7 @@ export function PlanDetailDrawer({
                   <span>
                     {household.adults} Adult Dependant{household.adults > 1 ? 's' : ''}
                   </span>
-                  <span className="font-semibold tabular-nums text-slate-900">
+                  <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                     {household.adults} × {formatRand(pricing.adultRate)} ={' '}
                     {formatRand(household.adults * pricing.adultRate)}/mo
                   </span>
@@ -282,7 +282,7 @@ export function PlanDetailDrawer({
                       ? ` (${pricing.freeChildrenCount} free)`
                       : ''}
                   </span>
-                  <span className="font-semibold tabular-nums text-slate-900">
+                  <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                     {pricing.billableChildren} × {formatRand(pricing.childRate)} ={' '}
                     {formatRand(pricing.billableChildren * pricing.childRate)}/mo
                   </span>
@@ -291,21 +291,21 @@ export function PlanDetailDrawer({
             </div>
 
             {pricing.freeChildrenCount > 0 && (
-              <div className="mt-2 rounded-lg bg-emerald-100/80 px-2.5 py-1.5 text-xs font-semibold text-emerald-900">
+              <div className="mt-2 rounded-lg bg-emerald-100/80 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
                 Child billing cap saves you {pricing.freeChildrenCount} child rate
                 {pricing.freeChildrenCount > 1 ? 's' : ''} every month.
               </div>
             )}
 
             {pricing.activeIncomeBandLabel && (
-              <div className="mt-2 rounded-lg bg-violet-100/70 px-2.5 py-1.5 text-xs font-medium text-violet-900">
+              <div className="mt-2 rounded-lg bg-violet-100/70 px-2.5 py-1.5 text-xs font-medium text-violet-900 dark:bg-violet-950/60 dark:text-violet-300">
                 Active income band: <strong>{pricing.activeIncomeBandLabel}</strong> (verified
                 proof of income required).
               </div>
             )}
 
             {entry.yoy && (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
                 <span>
                   {entry.yoy.previousYear}:{' '}
                   <strong className="tabular-nums">
@@ -319,10 +319,10 @@ export function PlanDetailDrawer({
                 <span
                   className={`font-bold tabular-nums ${
                     entry.yoy.percentChange <= 8
-                      ? 'text-emerald-700'
+                      ? 'text-emerald-700 dark:text-emerald-400'
                       : entry.yoy.percentChange <= 10
-                        ? 'text-amber-700'
-                        : 'text-rose-700'
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-rose-700 dark:text-rose-400'
                   }`}
                 >
                   {entry.yoy.monthlyDiff >= 0 ? '+' : '-'}
@@ -333,29 +333,29 @@ export function PlanDetailDrawer({
             )}
 
             {plan.discontinuedNote && (
-              <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900">
+              <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
                 {plan.discontinuedNote}
               </div>
             )}
           </div>
 
           {/* Match Score Breakdown */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <div className="text-sm font-extrabold text-slate-900">
+                <div className="text-sm font-extrabold text-slate-900 dark:text-slate-50">
                   Match Score for {persona.title}
                 </div>
-                <div className="text-xs text-slate-600">
+                <div className="text-xs text-slate-600 dark:text-slate-400">
                   Weighted across all 6 benefit areas
                 </div>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-right">
-                <div className="text-lg font-extrabold leading-none tabular-nums text-emerald-900">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-right dark:border-emerald-800/70 dark:bg-emerald-950/60">
+                <div className="text-lg font-extrabold leading-none tabular-nums text-emerald-900 dark:text-emerald-300">
                   {score.overall}
                   <span className="text-xs font-semibold opacity-75">/100</span>
                 </div>
-                <div className="mt-0.5 text-xs font-bold text-emerald-800 uppercase">
+                <div className="mt-0.5 text-xs font-bold text-emerald-800 uppercase dark:text-emerald-300">
                   {score.fitLabel}
                 </div>
               </div>
@@ -364,10 +364,10 @@ export function PlanDetailDrawer({
             <div className="space-y-2.5">
               {subScoreBars.map((bar) => (
                 <div key={bar.label} className="flex items-center gap-2.5 text-xs sm:text-sm">
-                  <span className="w-32 shrink-0 font-semibold text-slate-700 sm:w-40">
+                  <span className="w-32 shrink-0 font-semibold text-slate-700 sm:w-40 dark:text-slate-300">
                     {bar.label}
                   </span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
                       className={`h-full rounded-full ${
                         bar.value >= 75
@@ -379,7 +379,7 @@ export function PlanDetailDrawer({
                       style={{ width: `${bar.value}%` }}
                     />
                   </div>
-                  <span className="w-8 text-right font-extrabold tabular-nums text-slate-900">
+                  <span className="w-8 text-right font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
                     {bar.value}
                   </span>
                 </div>
@@ -389,17 +389,17 @@ export function PlanDetailDrawer({
 
           {/* Highlights & Watch-outs */}
           <div className="space-y-3">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-              <div className="mb-2 text-xs font-extrabold tracking-wide text-emerald-900 uppercase">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/40">
+              <div className="mb-2 text-xs font-extrabold tracking-wide text-emerald-900 uppercase dark:text-emerald-300">
                 Key Strengths
               </div>
               <ul className="space-y-2">
                 {plan.highlights.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2 text-sm leading-relaxed text-slate-800"
+                    className="flex items-start gap-2 text-sm leading-relaxed text-slate-800 dark:text-slate-200"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -407,17 +407,17 @@ export function PlanDetailDrawer({
             </div>
 
             {plan.watchOuts.length > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-                <div className="mb-2 text-xs font-extrabold tracking-wide text-amber-900 uppercase">
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-800/60 dark:bg-amber-950/40">
+                <div className="mb-2 text-xs font-extrabold tracking-wide text-amber-900 uppercase dark:text-amber-300">
                   Watch Out For
                 </div>
                 <ul className="space-y-2">
                   {plan.watchOuts.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2 text-sm leading-relaxed text-amber-950"
+                      className="flex items-start gap-2 text-sm leading-relaxed text-amber-950 dark:text-amber-200"
                     >
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -429,7 +429,7 @@ export function PlanDetailDrawer({
           {/* Full Benefit Schedule */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-base font-extrabold text-slate-900">
+              <h3 className="font-display text-base font-extrabold text-slate-900 dark:text-slate-50">
                 Full Benefits Schedule
               </h3>
               {plan.brochureUrl && (
@@ -437,7 +437,7 @@ export function PlanDetailDrawer({
                   href={plan.brochureUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
                 >
                   <FileText className="h-4 w-4" />
                   <span>Official {planYear} Brochure (PDF)</span>
@@ -448,16 +448,16 @@ export function PlanDetailDrawer({
             {benefitSections.map((section) => (
               <div
                 key={section.title}
-                className="overflow-hidden rounded-xl border border-slate-200"
+                className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800"
               >
-                <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-extrabold tracking-wide text-slate-800 uppercase">
+                <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-extrabold tracking-wide text-slate-800 uppercase dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-200">
                   {section.title}
                 </div>
-                <dl className="divide-y divide-slate-100 bg-white">
+                <dl className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
                   {section.rows.map((row) => (
                     <div key={row.label} className="px-4 py-3 text-sm">
-                      <dt className="font-bold text-slate-600">{row.label}</dt>
-                      <dd className="mt-0.5 font-medium leading-relaxed text-slate-900">
+                      <dt className="font-bold text-slate-600 dark:text-slate-400">{row.label}</dt>
+                      <dd className="mt-0.5 font-medium leading-relaxed text-slate-900 dark:text-slate-100">
                         {row.value}
                       </dd>
                     </div>
@@ -470,25 +470,25 @@ export function PlanDetailDrawer({
           {/* Community Feedback & Comments */}
           <div
             ref={commentsSectionRef}
-            className="border-t border-slate-200 pt-5"
+            className="border-t border-slate-200 pt-5 dark:border-slate-800"
           >
             <PlanCommentsSection plan={plan} planYear={planYear} />
           </div>
         </div>
 
         {/* Sticky Footer CTA */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5 dark:border-slate-800 dark:bg-slate-900">
           {plan.brochureUrl && (
             <a
               href={plan.brochureUrl}
               target="_blank"
               rel="noopener noreferrer"
               title={`Open official ${planYear} brochure (PDF)`}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 sm:px-3.5"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 sm:px-3.5 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-slate-50"
             >
-              <FileText className="h-4 w-4 text-slate-500" />
+              <FileText className="h-4 w-4 text-slate-500 dark:text-slate-400" />
               <span className="hidden sm:inline">Brochure</span>
-              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+              <ExternalLink className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
             </a>
           )}
           {onToggleCurrentPlan && (
@@ -502,18 +502,18 @@ export function PlanDetailDrawer({
               }
               className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition sm:text-sm ${
                 isCurrentPlan
-                  ? 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50/70'
+                  ? 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-200 dark:hover:bg-sky-900/60'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50/70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:bg-sky-950/50'
               }`}
             >
               {isCurrentPlan ? (
                 <>
-                  <BookmarkCheck className="h-4 w-4 text-sky-600" />
+                  <BookmarkCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <span>Current</span>
                 </>
               ) : (
                 <>
-                  <Bookmark className="h-4 w-4 text-slate-500" />
+                  <Bookmark className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                   <span className="sm:hidden">Current?</span>
                   <span className="hidden sm:inline">Set as Current</span>
                 </>
@@ -525,8 +525,8 @@ export function PlanDetailDrawer({
             onClick={() => onTogglePlan(plan.id)}
             className={`flex min-w-[140px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               isSelected
-                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                : 'border border-slate-300 bg-slate-900 text-white hover:bg-slate-800'
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:hover:bg-emerald-500'
+                : 'border border-slate-300 bg-slate-900 text-white hover:bg-slate-800 dark:border-slate-600 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white'
             }`}
           >
             {isSelected ? (

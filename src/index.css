@@ -1,19 +1,17 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
   html,
   body {
     overflow-x: clip;
-  }
-
-  html.text-size-large {
-    font-size: 114%;
-  }
-
-  @media (min-width: 640px) {
-    html.text-size-large {
-      font-size: 116%;
-    }
   }
 
   body {
@@ -39,6 +37,14 @@
   textarea:focus-visible {
     outline: 2px solid #059669;
     outline-offset: 2px;
+  }
+
+  html.dark button:focus-visible,
+  html.dark a:focus-visible,
+  html.dark input:focus-visible,
+  html.dark select:focus-visible,
+  html.dark textarea:focus-visible {
+    outline-color: #34d399;
   }
 }
 
@@ -67,12 +73,33 @@
   background: #94a3b8;
 }
 
+.dark .compare-scroll::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+.dark .compare-scroll::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-color: #1e293b;
+}
+
+.dark .compare-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
 .sticky-col-shadow {
   box-shadow: 4px 0 12px -4px rgba(15, 23, 42, 0.08);
 }
 
+.dark .sticky-col-shadow {
+  box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.4);
+}
+
 .sticky-header-shadow {
   box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.dark .sticky-header-shadow {
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
 }
 
 .no-scrollbar {

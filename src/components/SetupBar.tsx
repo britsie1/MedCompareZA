@@ -3,13 +3,12 @@ import {
   Baby,
   Bookmark,
   BookmarkCheck,
+  ChevronDown,
   Compass,
   HeartPulse,
   Minus,
   Plus,
-  RotateCcw,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Users,
   X,
@@ -20,7 +19,6 @@ import type {
   MedicalAidPlan,
   PersonaDefinition,
   PersonaId,
-  PriorityWeights,
 } from '../types/medicalAid';
 import { SCHEMES } from '../data/schemes';
 import { formatRand } from '../lib/pricing';
@@ -29,10 +27,6 @@ import { PERSONAS, getPersonaById } from '../lib/scoring';
 interface SetupBarProps {
   personaId: PersonaId;
   onSelectPersona: (id: PersonaId) => void;
-  weights: PriorityWeights;
-  onChangeWeights: (next: PriorityWeights) => void;
-  isCustomWeights: boolean;
-  onResetWeights: () => void;
   household: HouseholdConfig;
   onChangeHousehold: (next: HouseholdConfig) => void;
   currentPlan?: MedicalAidPlan | null;
@@ -49,43 +43,6 @@ const PERSONA_SHORT_LABELS: Record<PersonaId, string> = {
   chronic_care: 'Chronic & Cancer',
   senior_comprehensive: 'Senior / Full Cover',
 };
-
-const WEIGHT_SLIDERS: Array<{
-  key: keyof PriorityWeights;
-  label: string;
-  hint: string;
-}> = [
-  {
-    key: 'affordability',
-    label: 'Affordable Monthly Price',
-    hint: 'Favours lower monthly household premiums',
-  },
-  {
-    key: 'hospital',
-    label: 'Hospital & Specialists',
-    hint: 'Higher doctor pay rates (200–300%) and fewer co-payments',
-  },
-  {
-    key: 'dayToDay',
-    label: 'Everyday GP & Dental Cover',
-    hint: 'GP visits, medical savings, and extra day-to-day safety nets',
-  },
-  {
-    key: 'chronicOncology',
-    label: 'Chronic Illness & Cancer',
-    hint: 'Extra chronic conditions and strong cancer treatment limits',
-  },
-  {
-    key: 'maternityFamily',
-    label: 'Maternity & Children',
-    hint: 'Pregnancy care, free extra-child caps, and child age limits',
-  },
-  {
-    key: 'networkFreedom',
-    label: 'Any Private Hospital',
-    hint: 'Freedom to choose any hospital vs scheme network hospitals',
-  },
-];
 
 const INCOME_QUICK_BRACKETS = [
   { label: 'R8k', value: 8000 },
@@ -121,10 +78,6 @@ function PersonaIcon({
 export function SetupBar({
   personaId,
   onSelectPersona,
-  weights,
-  onChangeWeights,
-  isCustomWeights,
-  onResetWeights,
   household,
   onChangeHousehold,
   currentPlan = null,
@@ -132,13 +85,9 @@ export function SetupBar({
   onClearCurrentPlan,
   onOpenGuidedSetup,
 }: SetupBarProps) {
-  const [openPanel, setOpenPanel] = useState<'none' | 'household' | 'weights'>('none');
+  const [isHouseholdOpen, setIsHouseholdOpen] = useState(false);
   const activePersona = getPersonaById(personaId);
   const totalAdults = 1 + household.adults;
-
-  const togglePanel = (panel: 'household' | 'weights') => {
-    setOpenPanel((prev) => (prev === panel ? 'none' : panel));
-  };
 
   const updateTotalAdults = (delta: number) => {
     const nextTotal = Math.max(1, Math.min(5, totalAdults + delta));
@@ -162,50 +111,55 @@ export function SetupBar({
   } · ${formatRand(household.monthlyIncome)}/mo income`;
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
       {/* Row 1: Step 1 Household + Step 2 Optional Current Plan + Helper Controls */}
-      <div className="flex flex-col gap-3 border-b border-slate-100 pb-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-100 pb-3.5 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* 1. Household */}
           <button
             type="button"
-            onClick={() => togglePanel('household')}
-            aria-expanded={openPanel === 'household'}
+            onClick={() => setIsHouseholdOpen((prev) => !prev)}
+            aria-expanded={isHouseholdOpen}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
-              openPanel === 'household'
-                ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-slate-100'
+              isHouseholdOpen
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-100'
+                : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700'
             }`}
           >
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-extrabold text-white">
               1
             </span>
-            <Users className="h-4 w-4 shrink-0 text-emerald-700" />
+            <Users className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <span className="tabular-nums">{householdSummary}</span>
-            <span className="rounded-md bg-white px-2 py-0.5 text-xs font-bold text-emerald-800 shadow-2xs">
+            <span className="rounded-md bg-white px-2 py-0.5 text-xs font-bold text-emerald-800 shadow-2xs dark:bg-slate-900 dark:text-emerald-300">
               Change
             </span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-500 transition-transform dark:text-slate-400 ${
+                isHouseholdOpen ? 'rotate-180' : ''
+              }`}
+            />
           </button>
 
           {/* 2. Optional Current Plan */}
           {onOpenCurrentPlanPicker &&
             (currentPlan ? (
-              <div className="inline-flex min-h-[42px] max-w-full items-center rounded-xl border border-sky-300 bg-sky-50 text-sm font-semibold text-sky-950">
+              <div className="inline-flex min-h-[42px] max-w-full items-center rounded-xl border border-sky-300 bg-sky-50 text-sm font-semibold text-sky-950 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-100">
                 <button
                   type="button"
                   onClick={onOpenCurrentPlanPicker}
                   title={`Current plan: ${currentPlan.schemeName} ${currentPlan.name}`}
-                  className="inline-flex min-w-0 items-center gap-2 px-3 py-2 hover:text-sky-800"
+                  className="inline-flex min-w-0 items-center gap-2 px-3 py-2 hover:text-sky-800 dark:hover:text-sky-200"
                 >
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-extrabold text-white">
                     2
                   </span>
-                  <BookmarkCheck className="h-4 w-4 shrink-0 text-sky-700" />
+                  <BookmarkCheck className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" />
                   <span className="max-w-[200px] truncate">
                     Current: {SCHEMES[currentPlan.schemeId].shortName}{' '}
                     {currentPlan.name}
                   </span>
-                  <span className="rounded-md bg-white px-2 py-0.5 text-xs font-bold text-sky-800">
+                  <span className="rounded-md bg-white px-2 py-0.5 text-xs font-bold text-sky-800 dark:bg-slate-900 dark:text-sky-300">
                     Change
                   </span>
                 </button>
@@ -215,7 +169,7 @@ export function SetupBar({
                     onClick={onClearCurrentPlan}
                     aria-label="Clear current plan"
                     title="Clear current plan"
-                    className="flex min-h-[42px] items-center rounded-r-xl border-l border-sky-200 px-2.5 text-sky-700 hover:bg-sky-100 hover:text-rose-700"
+                    className="flex min-h-[42px] items-center rounded-r-xl border-l border-sky-200 px-2.5 text-sky-700 hover:bg-sky-100 hover:text-rose-700 dark:border-sky-800/70 dark:text-sky-300 dark:hover:bg-sky-900/50 dark:hover:text-rose-400"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -225,66 +179,41 @@ export function SetupBar({
               <button
                 type="button"
                 onClick={onOpenCurrentPlanPicker}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:border-sky-300 hover:bg-sky-50/70 hover:text-sky-950"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 transition hover:border-sky-300 hover:bg-sky-50/70 hover:text-sky-950 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:bg-sky-950/50 dark:hover:text-sky-200"
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-extrabold text-slate-700">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-extrabold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                   2
                 </span>
-                <Bookmark className="h-4 w-4 shrink-0 text-sky-700" />
+                <Bookmark className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" />
                 <span>Compare vs my current plan (optional)</span>
               </button>
             ))}
         </div>
 
-        {/* Right Controls: Help Me Choose + Fine-tune priorities */}
-        <div className="flex flex-wrap items-center gap-2">
-          {onOpenGuidedSetup && (
+        {/* Right Controls: Help Me Choose */}
+        {onOpenGuidedSetup && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onOpenGuidedSetup}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
             >
-              <Sparkles className="h-4 w-4 text-emerald-700" />
+              <Sparkles className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
               <span>Help Me Choose</span>
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => togglePanel('weights')}
-            aria-expanded={openPanel === 'weights'}
-            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
-              openPanel === 'weights' || isCustomWeights
-                ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-            <span>Fine-tune priorities</span>
-            {isCustomWeights && (
-              <span
-                className="h-2.5 w-2.5 rounded-full bg-emerald-600"
-                title="Custom priorities active"
-              />
-            )}
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Row 2: What matters most to you? */}
       <div className="pt-3.5">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <span className="text-sm font-extrabold text-slate-900">
+          <span className="text-sm font-extrabold text-slate-900 dark:text-slate-50">
             What matters most to you?
           </span>
-          <p className="text-sm text-slate-600">
-            <span className="font-semibold text-slate-800">{activePersona.title}:</span>{' '}
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">{activePersona.title}:</span>{' '}
             {activePersona.subtitle}
-            {isCustomWeights && (
-              <span className="ml-1.5 font-semibold text-emerald-700">
-                (Customised)
-              </span>
-            )}
           </p>
         </div>
 
@@ -300,12 +229,12 @@ export function SetupBar({
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                   isActive
                     ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-                    : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800'
                 }`}
               >
                 <PersonaIcon
                   icon={persona.icon}
-                  className={`h-4 w-4 ${isActive ? 'text-white' : 'text-slate-600'}`}
+                  className={`h-4 w-4 ${isActive ? 'text-white' : 'text-slate-600 dark:text-slate-400'}`}
                 />
                 <span>{PERSONA_SHORT_LABELS[persona.id]}</span>
               </button>
@@ -315,21 +244,21 @@ export function SetupBar({
       </div>
 
       {/* Collapsible Household Editor */}
-      {openPanel === 'household' && (
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      {isHouseholdOpen && (
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-50">
                 Adjust Household Size &amp; Monthly Income
               </h3>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Monthly income is only used for lower-cost income-based plans (like KeyCare, BonCap, or Ingwe).
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setOpenPanel('none')}
-              className="min-h-[38px] shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-bold text-slate-800 hover:bg-slate-100"
+              onClick={() => setIsHouseholdOpen(false)}
+              className="min-h-[38px] shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Done
             </button>
@@ -337,10 +266,10 @@ export function SetupBar({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {/* Adults */}
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900">
               <div>
-                <div className="text-sm font-bold text-slate-900">Adults</div>
-                <div className="text-xs text-slate-600">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-50">Adults</div>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
                   {totalAdults === 1
                     ? 'Main member only'
                     : `Main + ${household.adults} adult${
@@ -354,11 +283,11 @@ export function SetupBar({
                   onClick={() => updateTotalAdults(-1)}
                   disabled={totalAdults <= 1}
                   aria-label="Decrease adults"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="w-6 text-center text-base font-extrabold tabular-nums text-slate-900">
+                <span className="w-6 text-center text-base font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
                   {totalAdults}
                 </span>
                 <button
@@ -366,7 +295,7 @@ export function SetupBar({
                   onClick={() => updateTotalAdults(1)}
                   disabled={totalAdults >= 5}
                   aria-label="Increase adults"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -374,10 +303,10 @@ export function SetupBar({
             </div>
 
             {/* Children */}
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900">
               <div>
-                <div className="text-sm font-bold text-slate-900">Children</div>
-                <div className="text-xs text-slate-600">
+                <div className="text-sm font-bold text-slate-900 dark:text-slate-50">Children</div>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
                   {household.children === 0
                     ? 'No child dependants'
                     : `${household.children} dependant${
@@ -391,11 +320,11 @@ export function SetupBar({
                   onClick={() => updateChildren(-1)}
                   disabled={household.children <= 0}
                   aria-label="Decrease children"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="w-6 text-center text-base font-extrabold tabular-nums text-slate-900">
+                <span className="w-6 text-center text-base font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
                   {household.children}
                 </span>
                 <button
@@ -403,7 +332,7 @@ export function SetupBar({
                   onClick={() => updateChildren(1)}
                   disabled={household.children >= 6}
                   aria-label="Increase children"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -411,13 +340,13 @@ export function SetupBar({
             </div>
 
             {/* Monthly Income */}
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-slate-900">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
                   Monthly Income
                 </span>
                 <div className="relative flex items-center">
-                  <span className="pointer-events-none absolute left-2.5 text-sm font-bold text-slate-600">
+                  <span className="pointer-events-none absolute left-2.5 text-sm font-bold text-slate-600 dark:text-slate-400">
                     R
                   </span>
                   <input
@@ -431,7 +360,7 @@ export function SetupBar({
                       const val = Number(e.target.value);
                       if (Number.isFinite(val)) updateIncome(val);
                     }}
-                    className="w-28 rounded-lg border border-slate-300 bg-slate-50 py-1.5 pr-2 pl-6 text-sm font-extrabold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    className="w-28 rounded-lg border border-slate-300 bg-slate-50 py-1.5 pr-2 pl-6 text-sm font-extrabold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50 dark:focus:bg-slate-800"
                   />
                 </div>
               </div>
@@ -449,7 +378,7 @@ export function SetupBar({
                       className={`min-h-[34px] rounded-lg text-xs font-bold transition ${
                         isSelected
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                       }`}
                     >
                       {bracket.label}
@@ -458,73 +387,6 @@ export function SetupBar({
                 })}
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Collapsible Priority Weights Sliders */}
-      {openPanel === 'weights' && (
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm font-bold text-slate-900">
-              Adjust how much each benefit matters to you{' '}
-              <span className="font-normal text-slate-600">
-                (starting from: {activePersona.title})
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              {isCustomWeights && (
-                <button
-                  type="button"
-                  onClick={onResetWeights}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 sm:text-sm"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset to {PERSONA_SHORT_LABELS[personaId]}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setOpenPanel('none')}
-                className="min-h-[38px] rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-bold text-slate-800 hover:bg-slate-100"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {WEIGHT_SLIDERS.map((slider) => {
-              const value = weights[slider.key];
-              return (
-                <label
-                  key={slider.key}
-                  className="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-3"
-                >
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold text-slate-900">{slider.label}</span>
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-extrabold tabular-nums text-emerald-800">
-                      {value}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={50}
-                    step={2}
-                    value={value}
-                    onChange={(e) =>
-                      onChangeWeights({
-                        ...weights,
-                        [slider.key]: Number(e.target.value),
-                      })
-                    }
-                    className="h-2.5 w-full cursor-pointer accent-emerald-600"
-                  />
-                  <span className="text-xs text-slate-600">{slider.hint}</span>
-                </label>
-              );
-            })}
           </div>
         </div>
       )}

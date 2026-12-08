@@ -65,26 +65,26 @@ export function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-xs sm:items-center sm:p-4 dark:bg-slate-950/75"
       onClick={closeAuthModal}
       role="dialog"
       aria-modal="true"
       aria-label="Sign in to MedCompare ZA"
     >
       <div
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="font-display text-base font-extrabold text-slate-900">
+              <h2 className="font-display text-base font-extrabold text-slate-900 dark:text-slate-50">
                 Sign in to MedCompare ZA
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Like plans and join the community discussion
               </p>
             </div>
@@ -94,7 +94,7 @@ export function AuthModal() {
             type="button"
             onClick={closeAuthModal}
             aria-label="Close sign-in modal"
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1.5"
+            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -102,7 +102,7 @@ export function AuthModal() {
 
         <div className="space-y-4 p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5">
           {authPromptReason && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-950">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-200">
               {authPromptReason}
             </div>
           )}
@@ -110,23 +110,23 @@ export function AuthModal() {
           {authError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{authError}</span>
             </div>
           )}
 
           {!isConfigured && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-950">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <div className="space-y-1">
                 <p className="font-bold">Supabase is not configured yet</p>
-                <p className="leading-relaxed text-amber-900">
-                  Add <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">VITE_SUPABASE_URL</code> and{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">VITE_SUPABASE_ANON_KEY</code> to{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">.env.local</code> (see{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">SUPABASE_SETUP.md</code>) and restart the dev server.
+                <p className="leading-relaxed text-amber-900 dark:text-amber-200/90">
+                  Add <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">VITE_SUPABASE_URL</code> and{' '}
+                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">VITE_SUPABASE_ANON_KEY</code> to{' '}
+                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">.env.local</code> (see{' '}
+                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px] dark:bg-amber-900/60 dark:text-amber-100">SUPABASE_SETUP.md</code>) and restart the dev server.
                 </p>
               </div>
             </div>
@@ -137,10 +137,10 @@ export function AuthModal() {
               type="button"
               disabled={!isConfigured || isBusy}
               onClick={() => void signInWithProvider('google')}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-2xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-2xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               {signingInProvider === 'google' ? (
-                <Loader2 className="h-4 w-4 animate-spin text-slate-600" />
+                <Loader2 className="h-4 w-4 animate-spin text-slate-600 dark:text-slate-300" />
               ) : (
                 <GoogleLogo />
               )}
@@ -170,7 +170,7 @@ export function AuthModal() {
             </button>
           </div>
 
-          <p className="text-center text-[11px] leading-relaxed text-slate-500">
+          <p className="text-center text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
             We only use your public name and avatar for comments and plan votes. Your household configuration stays private in your browser.
           </p>
         </div>
